@@ -17,24 +17,24 @@ export const CV = {
   name: 'Vincent So',
   handle: 'outsmartchad',
   location: 'Hong Kong',
-  headline: 'Independent Systems Builder · Local AI Silicon, Consumer Products & Onchain Infrastructure',
+  headline: 'Independent Software Engineer & Builder · Consumer Apps, Local AI & Onchain Tools',
   statement:
-    'I build end-to-end systems that survive contact with the real world — from mobile communities used by tens of thousands of people, to deterministic local AI inference recipes, zero-backpressure trading engines, and silent gesture-based communication protocols.',
+    'I build fast, practical software end-to-end — from mobile communities used by tens of thousands of people to local AI benchmarks, onchain tools, and sign-language systems.',
   practice: [
     {
-      role: 'Independent Researcher & Systems Builder',
+      role: 'Independent Researcher & Builder',
       org: 'Personal Studio · Hong Kong',
       period: '2025 — Present',
       summary:
-        'Designing and shipping software across four frontiers: Deaf-first 3D Hong Kong Sign Language synthesis (OpenDeaf), network-independent visual gesture protocols for autonomous robots (Universal Robot Sign Language), single-node 128 GB DGX Spark frontier LLM inference optimization (16+ published reproducible recipes), and multi-chain market execution & microstructure infrastructure.',
+        'Building across four areas: OpenDeaf and the OpenSign open-weights sign language model (starting with Hong Kong Sign Language and built to scale across all languages), visual gesture communication for autonomous robots (Universal Robot Sign Language), local LLM benchmarks on a single 128 GB DGX Spark, and multi-chain trading tools.',
     },
     {
-      role: 'Founder & Sole End-to-End Engineer',
+      role: 'Founder & Sole Engineer',
       org: '321GoShoot (iOS & Android)',
       period: '2026 — Present',
       summary:
-        'Built and shipped the Beyblade X battle, hardware-telemetry, and tournament app for Hong Kong & Taiwan on iOS and Android. Grown organically to 35,000+ users — reaching Top 5 in App Store Social Networking (Apr 2026), Top 20 overall downloads across all apps in its first 3 months (Apr–Jun 2026), and featured on TVB Sunday Report (Jul 2026). Built with SwiftUI, Kotlin/Jetpack Compose, Core Bluetooth BeyBattle Pass RPM telemetry, 190+ TypeScript Cloud Functions, live maps, marketplace, and 7 languages.',
-      href: 'https://apps.apple.com/us/app/321goshoot/id6762259024',
+        'Built and shipped the Beyblade X companion app for Hong Kong & Taiwan on iOS and Android. Grown organically to 35,000+ users — reaching Top 5 in App Store Social Networking (Apr 2026), Top 20 overall downloads across all apps in its first 3 months (Apr–Jun 2026), and featured on TVB Sunday Report (Jul 2026). Includes Bluetooth launcher telemetry, tournaments, live battle maps, clubs, a parts catalog, and a marketplace in 7 languages.',
+      href: 'https://321goshoot.app/',
       pressHref: 'https://youtu.be/sEOFJ-X5xcw',
       pressLabel: 'Watch TVB Sunday Report feature',
     },
@@ -43,25 +43,25 @@ export const CV = {
       org: 'solana-dex-cli',
       period: '2024 — 2026',
       summary:
-        'Built an open-source Solana DEX trading CLI and Node.js library (584+ GitHub stars) spanning 18 onchain DEX adapters, 12 concurrent SWQoS transaction landing processors, Yellowstone gRPC event streaming, and automated LP management.',
+        'Built an open-source Solana trading CLI and Node.js library (584+ GitHub stars) covering 18 exchanges, live market streams, and automated liquidity management.',
       href: 'https://github.com/outsmartchad/solana-dex-cli',
     },
   ] as CvEntry[],
   selectedProjects: [
     {
-      role: 'DGX Spark Local Inference Lab',
-      org: '16 Measured Open-Source Recipes',
+      role: 'DGX Spark Local AI Benchmarks',
+      org: '16 Reproducible Open-Source Repos',
       period: 'Nov 2026',
       summary:
-        'Published reproducible single-node 128 GB NVIDIA DGX Spark recipes across Hibana, Magnitude CUDA, TensorFold, vLLM, SGLang, Strata, and patched llama.cpp — reaching 101.7 tok/s prose decode on Qwen 3.8 Flash Next and running 321B GLM 5.3 Flash in 98.30 GiB RSS.',
-      href: 'https://github.com/outsmartchad/qwen38-flash-next-single-dgx-spark-hibana',
+        'Published 16 reproducible setups and benchmarks for running large open-weight AI models locally on a single 128 GB NVIDIA DGX Spark — from 100+ tok/s fast models to 300B+ parameter models on one machine.',
+      href: 'https://github.com/outsmartchad?tab=repositories&q=dgx-spark',
     },
     {
       role: 'Zodiac Liquidity — Solana Privacy Hackathon 2026',
-      org: 'Arcium MPC + ZK Mixer Protocol',
+      org: 'Private Swaps & Liquidity on Solana',
       period: 'Jan — Feb 2026',
       summary:
-        'Architected a private super-app for Meteora DAMM v2 swaps and liquidity provision combining Arcis MPC circuits with zero-knowledge wallet unlinkability.',
+        'Built a privacy-focused app for swapping tokens and providing liquidity on Solana without exposing wallet links or position sizes.',
       href: 'https://github.com/outsmartchad/zodiac-liquidity',
     },
     {
@@ -69,7 +69,7 @@ export const CV = {
       org: 'MeteoraAg / damm-v2-sdk',
       period: '2026',
       summary:
-        'Contributed Token-2022 transfer hook validation for Meteora DAMM v2 pool creation upstream.',
+        'Contributed upstream token safety checks for pool creation in Meteora’s liquidity SDK.',
       href: 'https://github.com/MeteoraAg/damm-v2-sdk',
     },
   ] as CvEntry[],
