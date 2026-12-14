@@ -2,19 +2,16 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE } from '@/config/site';
-import { WORKS } from '@/data/works';
 import { estimateReadingMinutes, formatDateMedium } from '@/utils/reading';
 
 const allPosts = (await getCollection('writing', ({ data }) => !data.draft)).sort((a, b) =>
   b.data.date.localeCompare(a.data.date)
 );
-
-const featuredWorks = WORKS.filter((w) => w.featured);
 ---
 
 <BaseLayout description={SITE.tagline}>
   <div class="shell">
-    <!-- Hero -->
+    <!-- Short Intro -->
     <section class="home-hero reveal">
       <aside class="identity-col" aria-label="Profile">
         <div class="identity-portrait">
@@ -47,16 +44,6 @@ const featuredWorks = WORKS.filter((w) => w.featured);
           ))}
           <a href="/cv">CV</a>
         </div>
-
-        <div class="identity-status">
-          <div class="identity-status__head">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            <span>Currently · Dec 2026</span>
-          </div>
-          <div>
-            OpenDeaf &amp; the OpenSign open-weights sign language model, and local LLM benchmarks on DGX Spark.
-          </div>
-        </div>
       </aside>
 
       <div class="manifesto-col">
@@ -77,24 +64,14 @@ const featuredWorks = WORKS.filter((w) => w.featured);
             I recently work on{' '}
             <a class="editorial-link" href="/about#opendeaf">OpenDeaf</a> for Hong Kong Sign
             Language. I also run large open-weight LLMs locally on a 128 GB DGX Spark and publish{' '}
-            <a class="editorial-link" href="https://github.com/outsmartchad" target="_blank" rel="noopener noreferrer">reproducible benchmarks</a>.
+            <a class="editorial-link" href="/recipes">reproducible benchmarks</a>.
           </p>
-          <p>
-            This site holds my blog, projects, books, local LLM recipes, and CV.
-          </p>
-        </div>
-
-        <div class="manifesto-actions">
-          <a class="press-pill press-pill--solid" href="/blog">Read Blog</a>
-          <a class="press-pill" href="/recipes">Recipes</a>
-          <a class="press-pill" href="/about">About Me</a>
-          <a class="press-pill" href="/cv">CV</a>
         </div>
       </div>
     </section>
 
     <!-- Blog -->
-    <section class="home-section reveal reveal-delay-2" aria-labelledby="blog-heading">
+    <section class="home-section reveal reveal-delay-1" aria-labelledby="blog-heading">
       <div class="section-bar">
         <div class="section-bar__title">
           <h2 id="blog-heading">Blog</h2>
@@ -124,139 +101,6 @@ const featuredWorks = WORKS.filter((w) => w.featured);
           );
         })}
       </ul>
-    </section>
-
-    <!-- Projects -->
-    <section class="home-section" aria-labelledby="projects-heading">
-      <div class="section-bar">
-        <div class="section-bar__title">
-          <h2 id="projects-heading">Projects</h2>
-        </div>
-        <a class="section-bar__more" href="/about#projects">All projects ({WORKS.length}) →</a>
-      </div>
-
-      <div class="works-grid">
-        {featuredWorks.map((work) => (
-          <article class="work-tile">
-            <div>
-              <div class="work-tile__top">
-                <span>{work.chapter} · {work.date}</span>
-                <span class:list={['work-badge', work.status === 'In Progress' && 'work-badge--studio']}>
-                  {work.status}
-                </span>
-              </div>
-              <h3 class="work-tile__title">{work.name}</h3>
-              <p class="work-tile__desc">{work.summary}</p>
-              <div class="metric-tags" aria-label="Key highlights">
-                {work.highlights.map((h) =>
-                  h.href ? (
-                    <a
-                      class:list={['metric-pill', h.tone === 'accent' && 'metric-pill--accent']}
-                      href={h.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {h.label} ↗
-                    </a>
-                  ) : (
-                    <span class:list={['metric-pill', h.tone === 'accent' && 'metric-pill--accent']}>
-                      {h.label}
-                    </span>
-                  )
-                )}
-              </div>
-            </div>
-
-            <div class="work-tile__foot">
-              <span class="work-tile__metric">{work.stack.join(' · ')}</span>
-              <div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;justify-content:flex-end;">
-                {work.href ? (
-                  <a class="work-tile__link" href={work.href} target="_blank" rel="noopener noreferrer">
-                    {work.hrefLabel ?? 'Open'} ↗
-                  </a>
-                ) : (
-                  <a class="work-tile__link" href={`/about#${work.id}`}>
-                    Details →
-                  </a>
-                )}
-                {work.secondaryHref && (
-                  <a class="work-tile__link" href={work.secondaryHref} target="_blank" rel="noopener noreferrer">
-                    {work.secondaryLabel ?? 'More'} ↗
-                  </a>
-                )}
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <!-- Currently Working On -->
-    <section class="studio-band" aria-labelledby="now-heading">
-      <div class="studio-band__grid">
-        <div>
-          <p class="studio-band__kicker">Now · December 2026</p>
-          <h2 id="now-heading" class="studio-band__title">
-            What I’m working on right now
-          </h2>
-          <p class="studio-band__copy">
-            Two active projects I spend most of my evenings on.
-          </p>
-          <a class="press-pill press-pill--on-dark" href="/about">
-            More About Me →
-          </a>
-        </div>
-
-        <ul class="studio-notes">
-          <li>
-            <span class="studio-notes__idx">01 / SIGN LANGUAGE</span>
-            <div class="studio-notes__text">
-              <strong>OpenDeaf &amp; OpenSign</strong> — 3D sign language platform and the OpenSign open-weights model, starting with Hong Kong Sign Language and built to scale across all languages.
-            </div>
-          </li>
-          <li>
-            <span class="studio-notes__idx">02 / LOCAL AI</span>
-            <div class="studio-notes__text">
-              <strong>Local LLMs &amp; Hardware</strong> — Running large open-weight AI models locally on a single DGX Spark and publishing reproducible benchmarks.
-            </div>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- More Sections -->
-    <section class="home-section" aria-labelledby="more-heading">
-      <div class="section-bar">
-        <div class="section-bar__title">
-          <h2 id="more-heading">More</h2>
-        </div>
-      </div>
-
-      <div class="rooms-grid">
-        <a class="room-card" href="/books">
-          <span class="room-card__eyebrow">01</span>
-          <h3 class="room-card__title">Books</h3>
-          <p class="room-card__desc">
-            Books I have read and recommend.
-          </p>
-        </a>
-
-        <a class="room-card" href="/recipes">
-          <span class="room-card__eyebrow">02</span>
-          <h3 class="room-card__title">Recipes</h3>
-          <p class="room-card__desc">
-            Reproducible single-DGX-Spark LLM recipes, architectures, and benchmarks.
-          </p>
-        </a>
-
-        <a class="room-card" href="/cv">
-          <span class="room-card__eyebrow">03</span>
-          <h3 class="room-card__title">CV</h3>
-          <p class="room-card__desc">
-            Experience, selected projects, skills, and contact.
-          </p>
-        </a>
-      </div>
     </section>
   </div>
 </BaseLayout>
