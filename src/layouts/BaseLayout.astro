@@ -1,0 +1,219 @@
+---
+import '@/styles/global.css';
+import { SITE } from '@/config/site';
+import SealMark from '@/components/SealMark.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  showReadingProgress?: boolean;
+}
+
+const {
+  title,
+  description = SITE.tagline,
+  ogType = 'website',
+  publishedTime,
+  showReadingProgress = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} — ${SITE.title}` : `${SITE.title} (${SITE.handle})`;
+const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
+const pathname = Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  if (href === '/') return pathname === '/';
+  if (href === '/blog') {
+    return (
+      pathname === '/blog' ||
+      pathname.startsWith('/blog/') ||
+      pathname === '/writing' ||
+      pathname.startsWith('/writing/') ||
+      pathname.startsWith('/tags/')
+    );
+  }
+  if (href === '/about') {
+    return (
+      pathname === '/about' ||
+      pathname.startsWith('/about/') ||
+      pathname === '/works' ||
+      pathname.startsWith('/works/')
+    );
+  }
+  if (href === '/books') {
+    return pathname === '/books' || pathname.startsWith('/books/') || pathname === '/library';
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+---
+
+<!doctype html>
+<html lang="en" data-theme="paper">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author.name} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content={`${SITE.title} (${SITE.handle})`} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={new URL('/images/harbor-plate.jpg', SITE.url).toString()} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@svincents2" />
+    <meta name="twitter:creator" content="@svincents2" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL('/images/harbor-plate.jpg', SITE.url).toString()} />
+
+    <!-- Feeds & AI Discovery -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.title} — Writing`} href="/rss.xml" />
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+
+    <!-- Typography: Clean system sans-serif + JetBrains Mono for code & metadata -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Zero-flash Paper/Ink theme initialization (defaults to Archival Paper) -->
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('outsmartchad-theme');
+          if (stored === 'ink' || stored === 'paper') {
+            document.documentElement.setAttribute('data-theme', stored);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    {showReadingProgress && <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>}
+
+    <header class="site-header">
+      <div class="shell">
+        <nav class="site-nav" aria-label="Main navigation">
+          <a class="brand" href="/" aria-current={pathname === '/' ? 'page' : undefined}>
+            <SealMark size={22} />
+            <span class="brand__name">{SITE.title}</span>
+            <span class="brand__slash" aria-hidden="true">/</span>
+            <span class="brand__handle">{SITE.handle}</span>
+          </a>
+
+          <div class="nav-right">
+            <div class="nav-links">
+              {SITE.nav.map((item) => (
+                <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              class="theme-toggle"
+              id="theme-toggle"
+              aria-label="Switch between light and dark mode"
+              title="Toggle light / dark mode (shortcut: t)"
+            >
+              <span class="theme-toggle__dot" aria-hidden="true"></span>
+              <span id="theme-toggle-label">Light</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <div class="site-footer__inner">
+          <div class="footer-left">
+            <SealMark size={18} />
+            <span>© {new Date().getFullYear()} {SITE.title}</span>
+            <span aria-hidden="true">·</span>
+            <span>{SITE.location}</span>
+          </div>
+
+          <div class="footer-links">
+            {SITE.social.map((s) => (
+              <a href={s.href} target="_blank" rel="me noopener noreferrer">
+                {s.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var btn = document.getElementById('theme-toggle');
+        var label = document.getElementById('theme-toggle-label');
+
+        function syncLabel() {
+          var current = root.getAttribute('data-theme') || 'paper';
+          if (label) label.textContent = current === 'ink' ? 'Dark' : 'Light';
+        }
+
+        function toggleTheme() {
+          var current = root.getAttribute('data-theme') || 'paper';
+          var next = current === 'ink' ? 'paper' : 'ink';
+          root.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('outsmartchad-theme', next);
+          } catch (e) {}
+          syncLabel();
+        }
+
+        syncLabel();
+        if (btn) btn.addEventListener('click', toggleTheme);
+
+        document.addEventListener('keydown', function (e) {
+          if (
+            e.key === 't' &&
+            !e.metaKey &&
+            !e.ctrlKey &&
+            !e.altKey &&
+            !/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || '')
+          ) {
+            toggleTheme();
+          }
+        });
+
+        var bar = document.getElementById('reading-progress');
+        if (bar) {
+          var updateProgress = function () {
+            var scrollTop = window.scrollY || document.documentElement.scrollTop;
+            var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+            bar.style.width = pct.toFixed(2) + '%';
+          };
+          window.addEventListener('scroll', updateProgress, { passive: true });
+          updateProgress();
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,273 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+import { WORKS } from '@/data/works';
+import { estimateReadingMinutes, formatDateMedium } from '@/utils/reading';
+
+const allPosts = (await getCollection('writing', ({ data }) => !data.draft)).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date)
+);
+
+const featuredWorks = WORKS.filter((w) => w.featured);
+---
+
+<BaseLayout description={SITE.tagline}>
+  <div class="shell">
+    <!-- Hero -->
+    <section class="home-hero reveal">
+      <aside class="identity-col" aria-label="Profile">
+        <div class="identity-portrait">
+          <div class="avatar-frame">
+            <img
+              src={SITE.author.avatar}
+              alt="Portrait of Vincent So"
+              width="84"
+              height="84"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+          <div>
+            <h2 class="identity-name">{SITE.title}</h2>
+            <p class="identity-handle">@{SITE.handle}</p>
+          </div>
+        </div>
+
+        <div class="identity-meta">
+          <p class="identity-motto">“{SITE.motto}”</p>
+          <span class="identity-coord">{SITE.location}</span>
+        </div>
+
+        <div class="identity-links">
+          {SITE.social.map((s) => (
+            <a href={s.href} target="_blank" rel="me noopener noreferrer">
+              {s.label} ↗
+            </a>
+          ))}
+          <a href="/cv">CV</a>
+        </div>
+
+        <div class="identity-status">
+          <div class="identity-status__head">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Currently · Dec 2026</span>
+          </div>
+          <div>
+            OpenDeaf 3D HKSL signing, robot visual sign protocol, and local LLM benchmarks on DGX Spark.
+          </div>
+        </div>
+      </aside>
+
+      <div class="manifesto-col">
+        <h1 class="display-title manifesto-headline">
+          Hi, I’m Vincent So.
+        </h1>
+
+        <div class="manifesto-prose">
+          <p>
+            I’m an independent software engineer and builder based in Hong Kong. I like building
+            fast, practical software end-to-end — from mobile apps and trading infrastructure to
+            local AI models.
+          </p>
+          <p>
+            I run large open-weight LLMs locally on a 128 GB DGX Spark and publish reproducible
+            benchmarks — from{' '}
+            <a class="editorial-link" href="/about#dgx-spark-recipes">101.7 tok/s Qwen runs</a> to
+            321B models on a single machine. I also built{' '}
+            <a class="editorial-link" href="/about#321goshoot">321GoShoot</a> (35,000+ users, App Store
+            Top 5 Social Networking, Top 20 overall downloads Apr–Jun, featured on{' '}
+            <a class="editorial-link" href="https://youtu.be/sEOFJ-X5xcw" target="_blank" rel="noopener noreferrer">
+              TVB Sunday Report
+            </a>), created{' '}
+            <a class="editorial-link" href="/about#solana-dex-cli">solana-dex-cli</a> for Solana
+            developers, and am working on{' '}
+            <a class="editorial-link" href="/about#opendeaf">OpenDeaf</a> for Hong Kong Sign Language
+            and visual communication for robots.
+          </p>
+          <p>
+            This site holds my blog, projects, books, art, and CV.
+          </p>
+        </div>
+
+        <div class="manifesto-actions">
+          <a class="press-pill press-pill--solid" href="/blog">Read Blog</a>
+          <a class="press-pill" href="/about">About Me</a>
+          <a class="press-pill" href="/cv">CV</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Frontispiece Image -->
+    <figure class="plate-figure reveal reveal-delay-1">
+      <div class="plate-frame">
+        <img
+          src="/images/harbor-plate.jpg"
+          alt="Monochrome harbor pier view in Hong Kong"
+          width="1800"
+          height="1012"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+      <figcaption class="plate-caption">
+        <span>Hong Kong</span>
+        <span>Press <kbd style="font:inherit;color:var(--ink);">t</kbd> for light / dark mode</span>
+      </figcaption>
+    </figure>
+
+    <!-- Blog -->
+    <section class="home-section reveal reveal-delay-2" aria-labelledby="blog-heading">
+      <div class="section-bar">
+        <div class="section-bar__title">
+          <h2 id="blog-heading">Blog</h2>
+        </div>
+        <a class="section-bar__more" href="/blog">All posts ({allPosts.length}) →</a>
+      </div>
+
+      <ul class="essay-list">
+        {allPosts.map((post) => {
+          const mins = estimateReadingMinutes(post.body ?? '');
+          return (
+            <li class="essay-row">
+              <a href={`/writing/${post.id}`}>
+                <time class="essay-row__date" datetime={post.data.date}>
+                  {formatDateMedium(post.data.date)}
+                </time>
+                <div class="essay-row__body">
+                  <h3 class="essay-row__title">{post.data.title}</h3>
+                  <p class="essay-row__summary">{post.data.summary}</p>
+                </div>
+                <div class="essay-row__meta">
+                  <span class="essay-row__cat">#{post.data.category}</span>
+                  <span>{mins} min read</span>
+                </div>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <!-- Projects -->
+    <section class="home-section" aria-labelledby="projects-heading">
+      <div class="section-bar">
+        <div class="section-bar__title">
+          <h2 id="projects-heading">Projects</h2>
+        </div>
+        <a class="section-bar__more" href="/about#projects">All projects ({WORKS.length}) →</a>
+      </div>
+
+      <div class="works-grid">
+        {featuredWorks.map((work) => (
+          <article class="work-tile">
+            <div>
+              <div class="work-tile__top">
+                <span>{work.chapter} · {work.date}</span>
+                <span class:list={['work-badge', work.status === 'In Progress' && 'work-badge--studio']}>
+                  {work.status}
+                </span>
+              </div>
+              <h3 class="work-tile__title">{work.name}</h3>
+              <p class="work-tile__desc">{work.summary}</p>
+            </div>
+
+            <div class="work-tile__foot">
+              <span class="work-tile__metric">{work.metric}</span>
+              <div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;justify-content:flex-end;">
+                {work.href ? (
+                  <a class="work-tile__link" href={work.href} target="_blank" rel="noopener noreferrer">
+                    {work.hrefLabel ?? 'Open'} ↗
+                  </a>
+                ) : (
+                  <a class="work-tile__link" href={`/about#${work.id}`}>
+                    Details →
+                  </a>
+                )}
+                {work.pressHref && (
+                  <a class="work-tile__link" href={work.pressHref} target="_blank" rel="noopener noreferrer">
+                    {work.pressLabel ?? 'Press'} ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Currently Working On -->
+    <section class="studio-band" aria-labelledby="now-heading">
+      <div class="studio-band__grid">
+        <div>
+          <p class="studio-band__kicker">Now · December 2026</p>
+          <h2 id="now-heading" class="studio-band__title">
+            What I’m working on right now
+          </h2>
+          <p class="studio-band__copy">
+            Three active projects I spend most of my evenings on.
+          </p>
+          <a class="press-pill press-pill--on-dark" href="/about">
+            More About Me →
+          </a>
+        </div>
+
+        <ul class="studio-notes">
+          <li>
+            <span class="studio-notes__idx">01 / HKSL</span>
+            <div class="studio-notes__text">
+              <strong>OpenDeaf</strong> — 3D Cantonese and Hong Kong Sign Language signing engine with facial grammar on a 55-bone open rig.
+            </div>
+          </li>
+          <li>
+            <span class="studio-notes__idx">02 / ROBOTICS</span>
+            <div class="studio-notes__text">
+              <strong>Universal Robot Sign Language</strong> — Letting two different robots coordinate using camera-visible gestures with no network or radio.
+            </div>
+          </li>
+          <li>
+            <span class="studio-notes__idx">03 / LOCAL AI</span>
+            <div class="studio-notes__text">
+              <strong>Local LLMs &amp; Hardware</strong> — Single-DGX Spark quantization benchmarks alongside research into Compute-in-Memory (CiM) chips.
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- More Sections -->
+    <section class="home-section" aria-labelledby="more-heading">
+      <div class="section-bar">
+        <div class="section-bar__title">
+          <h2 id="more-heading">More</h2>
+        </div>
+      </div>
+
+      <div class="rooms-grid">
+        <a class="room-card" href="/books">
+          <span class="room-card__eyebrow">01</span>
+          <h3 class="room-card__title">Books</h3>
+          <p class="room-card__desc">
+            Books I have read and recommend.
+          </p>
+        </a>
+
+        <a class="room-card" href="/arts">
+          <span class="room-card__eyebrow">02</span>
+          <h3 class="room-card__title">Arts</h3>
+          <p class="room-card__desc">
+            Paintings, prints, and visual art I like.
+          </p>
+        </a>
+
+        <a class="room-card" href="/cv">
+          <span class="room-card__eyebrow">03</span>
+          <h3 class="room-card__title">CV</h3>
+          <p class="room-card__desc">
+            Experience, selected projects, skills, and contact.
+          </p>
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,47 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BOOKS } from '@/data/books';
+---
+
+<BaseLayout
+  title="Books"
+  description="Books Vincent So has read and recommends."
+>
+  <div class="reading-shell">
+    <header class="page-intro reveal">
+      <h1 class="display-title page-intro__title">Books</h1>
+      <p class="page-intro__lead">
+        Books I have read and recommend.
+      </p>
+    </header>
+
+    {BOOKS.length > 0 ? (
+      <ul class="shelf-list">
+        {BOOKS.map((book) => (
+          <li class="shelf-entry">
+            <div class="shelf-entry__meta">
+              {book.year && <span>{book.year}</span>}
+            </div>
+            <div>
+              <h2 class="shelf-entry__title">
+                {book.link ? (
+                  <a class="editorial-link" href={book.link} target="_blank" rel="noopener noreferrer">
+                    {book.title} ↗
+                  </a>
+                ) : (
+                  book.title
+                )}
+              </h2>
+              <p class="shelf-entry__author">{book.author}</p>
+              {book.note && <p class="shelf-entry__note">{book.note}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p style="color: var(--muted); font-family: var(--mono); font-size: 13px;">
+        No books added yet.
+      </p>
+    )}
+  </div>
+</BaseLayout>

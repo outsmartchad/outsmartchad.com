@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { LIFE_CHAPTERS } from '@/data/things';
+---
+
+<BaseLayout
+  title="Notes"
+  description="Personal notes and interests by Vincent So."
+>
+  <div class="reading-shell">
+    <header class="page-intro reveal">
+      <h1 class="display-title page-intro__title">Interests</h1>
+      <p class="page-intro__lead">
+        Hobbies, interests, and things outside work.
+      </p>
+    </header>
+
+    {LIFE_CHAPTERS.length > 0 ? (
+      LIFE_CHAPTERS.map((chapter) => (
+        <section class="chapter-grid" aria-labelledby={`chapter-${chapter.num}`}>
+          <div class="chapter-label">
+            <span class="chapter-label__num">{chapter.num}</span>
+            <h2 id={`chapter-${chapter.num}`} class="chapter-label__title">
+              {chapter.title}
+            </h2>
+            <span class="chapter-label__zh">{chapter.zh}</span>
+          </div>
+
+          <div class="curio-list">
+            {chapter.items.map((item) => (
+              <article class="curio-item">
+                <div class="curio-item__head">
+                  <h3 class="curio-item__name">{item.name}</h3>
+                  <span class="curio-item__tag">{item.tag}</span>
+                </div>
+                <p class="curio-item__body">{item.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))
+    ) : (
+      <p style="color: var(--muted); font-family: var(--mono); font-size: 13px;">
+        Nothing added yet.
+      </p>
+    )}
+  </div>
+</BaseLayout>

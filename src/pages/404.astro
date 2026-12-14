@@ -1,0 +1,16 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 — Page Not Found" description="This page does not exist.">
+  <div class="reading-shell" style="padding-top:96px;padding-bottom:64px;">
+    <p class="kicker"><span>404</span></p>
+    <h1 class="display-title" style="font-size:clamp(34px,5vw,48px);margin:14px 0 18px;">
+      Page not found
+    </h1>
+    <p style="font:400 16.5px/1.75 var(--sans);color:var(--muted);max-width:52ch;margin:0 0 32px;">
+      The page you’re looking for doesn’t exist or may have moved.
+    </p>
+    <a class="press-pill press-pill--solid" href="/">Back to Home</a>
+  </div>
+</BaseLayout>

@@ -1,0 +1,107 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { estimateReadingMinutes, formatDateShort, parseExactDate, slugifyTag } from '@/utils/reading';
+
+const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date)
+);
+
+const categories = Array.from(new Set(posts.map((p) => p.data.category)));
+
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const { year } = parseExactDate(post.data.date);
+  const list = byYear.get(year) ?? [];
+  list.push(post);
+  byYear.set(year, list);
+}
+const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
+---
+
+<BaseLayout
+  title="Blog"
+  description="Blog posts and technical notes by Vincent So on local AI, software engineering, and projects."
+>
+  <div class="reading-shell">
+    <header class="page-intro reveal">
+      <h1 class="display-title page-intro__title">Blog</h1>
+      <p class="page-intro__lead">
+        Posts and technical notes on local AI, software systems, and things I build.
+      </p>
+    </header>
+
+    <div class="filter-bar" role="toolbar" aria-label="Filter posts by category">
+      <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">
+        All ({posts.length})
+      </button>
+      {categories.map((cat) => (
+        <button type="button" class="filter-btn" data-filter={cat} aria-pressed="false">
+          #{cat}
+        </button>
+      ))}
+    </div>
+
+    {years.map(([year, yearPosts]) => (
+      <section class="archive-group" data-year-group={year}>
+        <h2 class="archive-year">
+          <span>{year}</span>
+          <span class="archive-year__count">{yearPosts.length} {yearPosts.length === 1 ? 'post' : 'posts'}</span>
+        </h2>
+
+        {yearPosts.map((post) => {
+          const mins = estimateReadingMinutes(post.body ?? '');
+          return (
+            <article class="archive-item" data-category={post.data.category}>
+              <time class="archive-item__date" datetime={post.data.date}>
+                {formatDateShort(post.data.date)}
+              </time>
+              <div>
+                <a class="archive-item__title" href={`/writing/${post.id}`}>
+                  {post.data.title}
+                </a>
+                <p class="archive-item__summary">{post.data.summary}</p>
+                <div class="tag-row">
+                  <span class="tag-chip" style="color:var(--copper);">#{post.data.category}</span>
+                  <span class="tag-chip">{mins} min read</span>
+                  {post.data.tags.map((tag) => (
+                    <a class="tag-chip" href={`/tags/${slugifyTag(tag)}`}>
+                      {tag}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    ))}
+  </div>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-category]'));
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-year-group]'));
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.filter ?? 'all';
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+
+        items.forEach((item) => {
+          const show = chosen === 'all' || item.dataset.category === chosen;
+          item.classList.toggle('is-hidden', !show);
+        });
+
+        groups.forEach((g) => {
+          const visibleInGroup = g.querySelectorAll('[data-category]:not(.is-hidden)').length;
+          g.classList.toggle('is-hidden', visibleInGroup === 0);
+        });
+      });
+    });
+  </script>
+</BaseLayout>

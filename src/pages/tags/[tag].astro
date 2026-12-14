@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { estimateReadingMinutes, formatDateMedium, slugifyTag } from '@/utils/reading';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort((a, b) =>
+    b.data.date.localeCompare(a.data.date)
+  );
+
+  const tagMap = new Map<string, { label: string; posts: typeof posts }>();
+  for (const post of posts) {
+    for (const tag of post.data.tags) {
+      const slug = slugifyTag(tag);
+      const existing = tagMap.get(slug);
+      if (existing) {
+        existing.posts.push(post);
+      } else {
+        tagMap.set(slug, { label: tag, posts: [post] });
+      }
+    }
+  }
+
+  return Array.from(tagMap.entries()).map(([tag, info]) => ({
+    params: { tag },
+    props: { label: info.label, posts: info.posts },
+  }));
+}
+
+const { label, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${label}`} description={`Posts tagged ${label} by Vincent So.`}>
+  <div class="reading-shell">
+    <a class="article-back" href="/blog" style="margin-top:44px;">← Back to Blog</a>
+
+    <header class="page-intro" style="padding-top:16px;">
+      <p class="kicker"><span>Tag</span></p>
+      <h1 class="display-title page-intro__title">#{label}</h1>
+      <p class="page-intro__lead">
+        {posts.length} {posts.length === 1 ? 'post' : 'posts'} tagged {label}.
+      </p>
+    </header>
+
+    <ul class="essay-list">
+      {posts.map((post) => {
+        const mins = estimateReadingMinutes(post.body ?? '');
+        return (
+          <li class="essay-row">
+            <a href={`/writing/${post.id}`}>
+              <time class="essay-row__date" datetime={post.data.date}>
+                {formatDateMedium(post.data.date)}
+              </time>
+              <div class="essay-row__body">
+                <h2 class="essay-row__title">{post.data.title}</h2>
+                <p class="essay-row__summary">{post.data.summary}</p>
+              </div>
+              <div class="essay-row__meta">
+                <span class="essay-row__cat">#{post.data.category}</span>
+                <span>{mins} min read</span>
+              </div>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</BaseLayout>

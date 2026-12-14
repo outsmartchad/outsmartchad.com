@@ -1,0 +1,57 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SealMark from '@/components/SealMark.astro';
+import { SITE } from '@/config/site';
+---
+
+<BaseLayout
+  title="Colophon"
+  description="How outsmartchad is set, printed, and maintained — typography, archival paper & obsidian ink palette, and quiet static craft."
+>
+  <div class="reading-shell">
+    <header class="page-intro reveal">
+      <h1 class="display-title page-intro__title">About This Site</h1>
+      <p class="page-intro__lead">
+        Built with Astro and static Markdown files. Fast, minimal, and free of trackers.
+      </p>
+    </header>
+
+    <div class="prose">
+      <h2>Paper, Ink &amp; Seal</h2>
+      <p>
+        In daylight, the page stays cleanly minimal on white (<code>#FFFFFF</code>) set in deep
+        charcoal ink (<code>#1F2328</code>), subtle cool gray dividers (<code>#E4E7EA</code>), and a
+        single quiet cinnabar artist seal (<code>#B03E26</code>). At night, pressing <code>t</code>
+        (or tapping the toggle in the corner) switches to graphite dark mode (<code>#0F1114</code>).
+      </p>
+
+      <h2>Typography</h2>
+      <ul>
+        <li><strong>System Sans-Serif</strong> (<code>SF Pro Text</code> / <code>PingFang TC</code> / <code>Helvetica Neue</code>) — crisp, high-contrast reading typography across all essays, headings, and Traditional Chinese notes with zero webfont flicker.</li>
+        <li><strong>JetBrains Mono</strong> — tabular dates, navigation, benchmark tables, and code blocks.</li>
+      </ul>
+
+      <h2>Frontispiece Plate</h2>
+      <p>
+        <em>Plate I (Harbor Observatory)</em> is a bespoke monochrome mezzotint created in the
+        atmospheric spirit of John Martin’s nineteenth-century storm engravings and Pieter Bruegel’s
+        architectural towers — the same visual lineage I hang above my DGX Spark benchmark cards.
+      </p>
+
+      <h2>Architecture</h2>
+      <p>
+        Compiled statically with <strong>Astro</strong> and pure Markdown content collections. No
+        cookie banners, no heavy client frameworks, no analytics trackers. Essays live as plain
+        dated Markdown files in <code>src/content/writing/</code> and automatically syndicate to{' '}
+        <a href="/rss.xml">/rss.xml</a> and <a href="/llms.txt">/llms.txt</a>.
+      </p>
+
+      <div style="display:flex;align-items:center;gap:14px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line);">
+        <SealMark size={28} />
+        <span style="font:400 13px/1.5 var(--mono);color:var(--muted);">
+          Set in {SITE.location} ({SITE.coordinates}) · First opened 2026-12-14
+        </span>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

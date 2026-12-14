@@ -1,0 +1,169 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+import { SPARK_BENCHMARKS, WORK_CHAPTERS, WORKS } from '@/data/works';
+---
+
+<BaseLayout
+  title="About"
+  description="About Vincent So (outsmartchad) — software engineer in Hong Kong, selected projects, and local DGX Spark benchmarks."
+>
+  <div class="shell">
+    <header class="page-intro reveal" style="max-width:740px;">
+      <h1 class="display-title page-intro__title">About</h1>
+      <p class="page-intro__lead">
+        I’m Vincent So (@{SITE.handle}), an independent software engineer based in Hong Kong. I build
+        consumer mobile apps, onchain tools, local LLM inference setups, and sign-language systems.
+      </p>
+      <div class="manifesto-actions" style="margin-top:24px;">
+        {SITE.social.map((s) => (
+          <a class="press-pill" href={s.href} target="_blank" rel="me noopener noreferrer">
+            {s.label} ↗
+          </a>
+        ))}
+        <a class="press-pill" href="/cv">CV</a>
+      </div>
+    </header>
+
+    <!-- Projects -->
+    <section id="projects" style="margin-top:32px;" aria-labelledby="projects-title">
+      <div class="section-bar" style="margin-bottom:24px;">
+        <div class="section-bar__title">
+          <h2 id="projects-title">Projects</h2>
+        </div>
+      </div>
+
+      <div class="filter-bar" role="toolbar" aria-label="Filter projects by topic">
+        <button type="button" class="filter-btn is-active" data-work-filter="all" aria-pressed="true">
+          All ({WORKS.length})
+        </button>
+        {WORK_CHAPTERS.map((ch) => (
+          <button type="button" class="filter-btn" data-work-filter={ch} aria-pressed="false">
+            {ch}
+          </button>
+        ))}
+      </div>
+
+      <div class="works-grid" id="works-catalogue">
+        {WORKS.map((work) => (
+          <article class="work-tile" id={work.id} data-work-chapter={work.chapter}>
+            <div>
+              <div class="work-tile__top">
+                <span>{work.chapter} · {work.date}</span>
+                <span class:list={['work-badge', work.status === 'In Progress' && 'work-badge--studio']}>
+                  {work.status}
+                </span>
+              </div>
+
+              <h3 class="work-tile__title">{work.name}</h3>
+              <p class="work-tile__desc">{work.summary}</p>
+
+              <div class="tag-row" style="margin-top:16px;">
+                {work.stack.map((tech) => (
+                  <span class="tag-chip">{tech}</span>
+                ))}
+              </div>
+            </div>
+
+            <div class="work-tile__foot">
+              <span class="work-tile__metric">{work.metric}</span>
+              <div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;justify-content:flex-end;">
+                {work.href && (
+                  <a class="work-tile__link" href={work.href} target="_blank" rel="noopener noreferrer">
+                    {work.hrefLabel ?? 'Open'} ↗
+                  </a>
+                )}
+                {work.secondaryHref && (
+                  <a class="work-tile__link" href={work.secondaryHref} target="_blank" rel="noopener noreferrer">
+                    {work.secondaryLabel ?? 'More'} ↗
+                  </a>
+                )}
+                {work.pressHref && (
+                  <a class="work-tile__link" href={work.pressHref} target="_blank" rel="noopener noreferrer">
+                    {work.pressLabel ?? 'Press'} ↗
+                  </a>
+                )}
+                {!work.href && !work.secondaryHref && (
+                  <span style="color:var(--muted);">In progress</span>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- DGX Spark Benchmarks -->
+    <section id="benchmarks" style="margin-top:72px;" aria-labelledby="spark-ledger">
+      <div class="section-bar">
+        <div class="section-bar__title">
+          <h2 id="spark-ledger">DGX Spark Local LLM Benchmarks</h2>
+        </div>
+        <a
+          class="section-bar__more"
+          href="https://github.com/outsmartchad?tab=repositories&q=dgx-spark"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          All 16 repos on GitHub ↗
+        </a>
+      </div>
+
+      <p style="margin:18px 0 0;max-width:64ch;font:400 15px/1.75 var(--sans);color:var(--muted);">
+        All runs below were measured locally on a single 128 GB NVIDIA DGX Spark (GB10, ARM64),
+        bound to <code>127.0.0.1</code>.
+      </p>
+
+      <div class="bench-table-wrap">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Engine</th>
+              <th>Format</th>
+              <th style="text-align:right;">1-User Decode</th>
+              <th>Prefill / Footprint</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SPARK_BENCHMARKS.map((row) => (
+              <tr>
+                <td>
+                  <a class="editorial-link" href={row.repo} target="_blank" rel="noopener noreferrer">
+                    {row.model}
+                  </a>
+                </td>
+                <td>{row.engine}</td>
+                <td>{row.quant}</td>
+                <td class="num highlight">{row.decode1u}</td>
+                <td>{row.prefill}</td>
+                <td style="color:var(--muted);">{row.date}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const btns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-work-filter]'));
+    const tiles = Array.from(document.querySelectorAll<HTMLElement>('[data-work-chapter]'));
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.workFilter ?? 'all';
+        btns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        tiles.forEach((tile) => {
+          const show = chosen === 'all' || tile.dataset.workChapter === chosen;
+          tile.classList.toggle('is-hidden', !show);
+        });
+      });
+    });
+  </script>
+</BaseLayout>

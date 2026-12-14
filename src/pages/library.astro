@@ -1,0 +1,81 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { LIBRARY, SHELF_KINDS } from '@/data/library';
+---
+
+<BaseLayout
+  title="Books"
+  description="Books Vincent So has read and recommends."
+>
+  <div class="reading-shell">
+    <header class="page-intro reveal">
+      <h1 class="display-title page-intro__title">Books</h1>
+      <p class="page-intro__lead">
+        Books I have read and recommend.
+      </p>
+    </header>
+
+    {LIBRARY.length > 0 ? (
+      <>
+        <div class="filter-bar" role="toolbar" aria-label="Filter library shelf">
+          <button type="button" class="filter-btn is-active" data-shelf-filter="all" aria-pressed="true">
+            Everything ({LIBRARY.length})
+          </button>
+          {SHELF_KINDS.map((kind) => (
+            <button type="button" class="filter-btn" data-shelf-filter={kind} aria-pressed="false">
+              {kind}
+            </button>
+          ))}
+        </div>
+
+        <ul class="shelf-list">
+          {LIBRARY.map((entry) => (
+            <li class="shelf-entry" data-shelf-kind={entry.kind}>
+              <div class="shelf-entry__meta">
+                <span class="shelf-entry__kind">{entry.kind}</span>
+                <span>{entry.year}</span>
+              </div>
+              <div>
+                <h2 class="shelf-entry__title">
+                  {entry.link ? (
+                    <a class="editorial-link" href={entry.link} target="_blank" rel="noopener noreferrer">
+                      {entry.title} ↗
+                    </a>
+                  ) : (
+                    entry.title
+                  )}
+                </h2>
+                <p class="shelf-entry__author">{entry.author}</p>
+                <p class="shelf-entry__note">{entry.note}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </>
+    ) : (
+      <p style="color: var(--muted); font-family: var(--mono); font-size: 13px;">
+        No books added yet.
+      </p>
+    )}
+  </div>
+
+  <script>
+    const btns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-shelf-filter]'));
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-shelf-kind]'));
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.shelfFilter ?? 'all';
+        btns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        rows.forEach((row) => {
+          const show = chosen === 'all' || row.dataset.shelfKind === chosen;
+          row.classList.toggle('is-hidden', !show);
+        });
+      });
+    });
+  </script>
+</BaseLayout>

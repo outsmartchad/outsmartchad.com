@@ -1,0 +1,74 @@
+---
+export interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: HeadingItem[];
+}
+
+const { headings } = Astro.props;
+const visible = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{visible.length >= 2 && (
+  <>
+    <aside class="toc-sidebar no-print" aria-label="Table of contents">
+      <p class="toc-sidebar__label">Contents</p>
+      <ul>
+        {visible.map((h) => (
+          <li class={`depth-${h.depth}`}>
+            <a href={`#${h.slug}`} data-toc-link={h.slug}>
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+
+    <details class="toc-collapsed no-print">
+      <summary>Contents ({visible.length})</summary>
+      <ul>
+        {visible.map((h) => (
+          <li class={`depth-${h.depth}`}>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  </>
+)}
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  if (links.length > 0 && 'IntersectionObserver' in window) {
+    const map = new Map<string, HTMLAnchorElement>();
+    links.forEach((a) => {
+      const id = a.dataset.tocLink;
+      if (id) map.set(id, a);
+    });
+
+    const targets = Array.from(map.keys())
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    const setActive = (id: string) => {
+      links.forEach((a) => a.classList.toggle('is-active', a.dataset.tocLink === id));
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleEntries = entries.filter((e) => e.isIntersecting);
+        if (visibleEntries.length > 0) {
+          setActive(visibleEntries[0].target.id);
+        }
+      },
+      { rootMargin: '-96px 0px -65% 0px', threshold: 0.1 }
+    );
+
+    targets.forEach((el) => observer.observe(el));
+    if (targets[0]) setActive(targets[0].id);
+  }
+</script>
