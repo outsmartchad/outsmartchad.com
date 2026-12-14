@@ -54,7 +54,7 @@ export const CV = {
       period: 'Nov 2026',
       summary:
         'Published 16 reproducible setups and benchmarks for running large open-weight AI models locally on a single 128 GB NVIDIA DGX Spark — from 100+ tok/s fast models to 300B+ parameter models on one machine.',
-      href: 'https://github.com/outsmartchad?tab=repositories&q=dgx-spark',
+      href: 'https://github.com/outsmartchad',
     },
     {
       role: 'Zodiac Liquidity — Solana Privacy Hackathon 2026',

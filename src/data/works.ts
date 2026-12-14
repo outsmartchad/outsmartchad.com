@@ -89,10 +89,8 @@ export const WORKS: WorkItem[] = [
       'Sixteen reproducible guides and benchmarks for running large open-weight AI models locally on a single 128 GB NVIDIA DGX Spark — from fast everyday models to 300B+ parameter models on one desk.',
     metric: 'Up to 101.7 tok/s · 16 repos',
     stack: ['DGX Spark', 'Open-Weight LLMs', 'Local AI'],
-    href: 'https://github.com/outsmartchad?tab=repositories&q=dgx-spark',
+    href: 'https://github.com/outsmartchad',
     hrefLabel: 'GitHub',
-    secondaryHref: 'https://github.com/outsmartchad/qwen38-flash-next-single-dgx-spark-hibana',
-    secondaryLabel: 'Top Benchmark',
   },
   {
     id: 'solana-dex-cli',
