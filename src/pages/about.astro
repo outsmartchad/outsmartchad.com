@@ -58,15 +58,28 @@ import { SPARK_BENCHMARKS, WORK_CHAPTERS, WORKS } from '@/data/works';
               <h3 class="work-tile__title">{work.name}</h3>
               <p class="work-tile__desc">{work.summary}</p>
 
-              <div class="tag-row" style="margin-top:16px;">
-                {work.stack.map((tech) => (
-                  <span class="tag-chip">{tech}</span>
-                ))}
+              <div class="metric-tags" aria-label="Key highlights">
+                {work.highlights.map((h) =>
+                  h.href ? (
+                    <a
+                      class:list={['metric-pill', h.tone === 'accent' && 'metric-pill--accent']}
+                      href={h.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {h.label} ↗
+                    </a>
+                  ) : (
+                    <span class:list={['metric-pill', h.tone === 'accent' && 'metric-pill--accent']}>
+                      {h.label}
+                    </span>
+                  )
+                )}
               </div>
             </div>
 
             <div class="work-tile__foot">
-              <span class="work-tile__metric">{work.metric}</span>
+              <span class="work-tile__metric">{work.stack.join(' · ')}</span>
               <div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;justify-content:flex-end;">
                 {work.href && (
                   <a class="work-tile__link" href={work.href} target="_blank" rel="noopener noreferrer">
@@ -76,11 +89,6 @@ import { SPARK_BENCHMARKS, WORK_CHAPTERS, WORKS } from '@/data/works';
                 {work.secondaryHref && (
                   <a class="work-tile__link" href={work.secondaryHref} target="_blank" rel="noopener noreferrer">
                     {work.secondaryLabel ?? 'More'} ↗
-                  </a>
-                )}
-                {work.pressHref && (
-                  <a class="work-tile__link" href={work.pressHref} target="_blank" rel="noopener noreferrer">
-                    {work.pressLabel ?? 'Press'} ↗
                   </a>
                 )}
                 {!work.href && !work.secondaryHref && (
@@ -151,6 +159,15 @@ import { SPARK_BENCHMARKS, WORK_CHAPTERS, WORKS } from '@/data/works';
     const btns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-work-filter]'));
     const tiles = Array.from(document.querySelectorAll<HTMLElement>('[data-work-chapter]'));
 
+    const syncSpan = () => {
+      const visible = tiles.filter((t) => !t.classList.contains('is-hidden'));
+      tiles.forEach((t) => t.classList.remove('is-full-span'));
+      if (visible.length % 2 === 1) {
+        visible[visible.length - 1]?.classList.add('is-full-span');
+      }
+    };
+    syncSpan();
+
     btns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const chosen = btn.dataset.workFilter ?? 'all';
@@ -163,6 +180,7 @@ import { SPARK_BENCHMARKS, WORK_CHAPTERS, WORKS } from '@/data/works';
           const show = chosen === 'all' || tile.dataset.workChapter === chosen;
           tile.classList.toggle('is-hidden', !show);
         });
+        syncSpan();
       });
     });
   </script>

@@ -708,6 +708,11 @@ main {
   background: var(--cream);
 }
 
+.works-grid:not(#works-catalogue) > .work-tile:last-child:nth-child(odd),
+.work-tile.is-full-span {
+  grid-column: 1 / -1;
+}
+
 .work-tile__top {
   display: flex;
   align-items: center;
@@ -747,6 +752,43 @@ main {
   color: var(--ink-soft);
 }
 
+.metric-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--cream);
+  color: var(--ink);
+  font: 500 11.5px/1.25 var(--mono);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.metric-pill--accent {
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  color: var(--accent);
+}
+
+a.metric-pill {
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+a.metric-pill:hover {
+  background: color-mix(in srgb, var(--accent) 18%, var(--paper));
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
 .work-tile__foot {
   display: flex;
   align-items: baseline;
@@ -758,7 +800,7 @@ main {
 }
 
 .work-tile__metric {
-  color: var(--ink-soft);
+  color: var(--muted);
 }
 
 .work-tile__link {

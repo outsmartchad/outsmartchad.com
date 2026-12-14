@@ -1,5 +1,11 @@
 export type WorkChapter = 'Sign Language' | 'Local AI' | 'Consumer Apps' | 'Onchain';
 
+export interface WorkHighlight {
+  label: string;
+  tone?: 'accent' | 'neutral';
+  href?: string;
+}
+
 export interface WorkItem {
   id: string;
   name: string;
@@ -9,6 +15,7 @@ export interface WorkItem {
   featured?: boolean;
   summary: string;
   metric: string;
+  highlights: WorkHighlight[];
   stack: string[];
   href?: string;
   hrefLabel?: string;
@@ -45,8 +52,14 @@ export const WORKS: WorkItem[] = [
     featured: true,
     summary:
       'A real-time 3D sign language platform starting with Cantonese and Hong Kong Sign Language, powered by OpenSign — an open-weights sign language model built to scale across all languages.',
-    metric: 'OpenSign · Open-weights model',
-    stack: ['OpenSign', '3D Sign Language', 'HKSL', 'All Languages'],
+    metric: 'OpenSign · Open-weight model',
+    highlights: [
+      { label: 'Open-Weight', tone: 'accent' },
+      { label: 'All Languages', tone: 'accent' },
+      { label: 'HKSL', tone: 'neutral' },
+      { label: 'Real-Time 3D', tone: 'neutral' },
+    ],
+    stack: ['OpenSign', '3D Sign Language', 'HKSL'],
   },
   {
     id: '321goshoot',
@@ -56,9 +69,16 @@ export const WORKS: WorkItem[] = [
     status: 'Shipped',
     featured: true,
     summary:
-      'Beyblade X companion app for players in Hong Kong and Taiwan on iOS and Android. Reached Top 5 on the App Store Social Networking chart in April, Top 20 overall downloads across its first 3 months (Apr–Jun), and was featured on TVB Sunday Report in July. Includes Bluetooth launcher telemetry, tournaments, live battle maps, clubs, a full parts catalog, and a community marketplace.',
-    metric: '35,000+ users · App Store Top 5 Social',
-    stack: ['iOS', 'Android', 'Bluetooth', '7 Languages'],
+      'Beyblade X companion app for players in Hong Kong and Taiwan on iOS and Android. Includes Bluetooth launcher telemetry, tournaments, live battle maps, clubs, a full parts catalog, and a community marketplace.',
+    metric: '35k+ users · App Store Top 5',
+    highlights: [
+      { label: '35k+ Users', tone: 'accent' },
+      { label: 'App Store Top 5', tone: 'accent' },
+      { label: 'Top 20 Overall', tone: 'accent' },
+      { label: 'TVB Sunday Report', tone: 'accent', href: 'https://youtu.be/sEOFJ-X5xcw' },
+      { label: '7 Languages', tone: 'neutral' },
+    ],
+    stack: ['iOS', 'Android', 'Bluetooth'],
     href: 'https://321goshoot.app/',
     hrefLabel: '321goshoot.app',
     secondaryHref: 'https://apps.apple.com/us/app/321goshoot/id6762259024',
@@ -76,7 +96,14 @@ export const WORKS: WorkItem[] = [
     summary:
       'Sixteen reproducible guides and benchmarks for running large open-weight AI models locally on a single 128 GB NVIDIA DGX Spark — from fast everyday models to 300B+ parameter models on one desk.',
     metric: 'Up to 101.7 tok/s · 16 repos',
-    stack: ['DGX Spark', 'Open-Weight LLMs', 'Local AI'],
+    highlights: [
+      { label: 'Open-Weight LLMs', tone: 'accent' },
+      { label: '101.7 tok/s', tone: 'accent' },
+      { label: '300B+ Models', tone: 'neutral' },
+      { label: '16 Repos', tone: 'neutral' },
+      { label: '128 GB DGX Spark', tone: 'neutral' },
+    ],
+    stack: ['DGX Spark', 'Local AI'],
     href: 'https://github.com/outsmartchad',
     hrefLabel: 'GitHub',
   },
@@ -89,8 +116,13 @@ export const WORKS: WorkItem[] = [
     featured: true,
     summary:
       'Open-source command-line tool and developer library for trading, streaming live market data, and managing liquidity across major Solana exchanges.',
-    metric: '584+ GitHub stars · 18 DEXs',
-    stack: ['TypeScript', 'Solana', 'CLI', 'DeFi'],
+    metric: '584+ stars · 18 DEXs',
+    highlights: [
+      { label: '584+ Stars', tone: 'accent' },
+      { label: '18 DEXs', tone: 'accent' },
+      { label: 'CLI & SDK', tone: 'neutral' },
+    ],
+    stack: ['TypeScript', 'Solana', 'DeFi'],
     href: 'https://github.com/outsmartchad/solana-dex-cli',
     hrefLabel: 'GitHub',
   },
@@ -102,8 +134,12 @@ export const WORKS: WorkItem[] = [
     status: 'Open Source',
     featured: true,
     summary:
-      'Privacy-focused app for swapping tokens and providing liquidity on Solana without exposing wallet links or position sizes. Built for the Solana Privacy Hackathon 2026.',
-    metric: 'Private DeFi · Privacy Hackathon',
+      'Privacy-focused app for swapping tokens and providing liquidity on Solana without exposing wallet links or position sizes.',
+    metric: 'Solana Privacy Hackathon 2026',
+    highlights: [
+      { label: 'Solana Privacy Hackathon 2026', tone: 'accent' },
+      { label: 'Private Swaps & LP', tone: 'neutral' },
+    ],
     stack: ['Rust', 'Privacy', 'Solana'],
     href: 'https://github.com/outsmartchad/zodiac-liquidity',
     hrefLabel: 'GitHub',
@@ -119,6 +155,10 @@ export const WORKS: WorkItem[] = [
     summary:
       'Real-time trading system and continuous market data recorder running across seven blockchains, built for 24/7 reliability.',
     metric: '7 chains · 157-day uptime',
+    highlights: [
+      { label: '157-Day Uptime', tone: 'accent' },
+      { label: '7 Chains', tone: 'neutral' },
+    ],
     stack: ['Trading', 'Market Data', 'Multi-chain'],
   },
   {
@@ -130,7 +170,11 @@ export const WORKS: WorkItem[] = [
     summary:
       'Open-source contribution adding token safety checks for pool creation in Meteora’s liquidity SDK.',
     metric: 'Merged upstream',
-    stack: ['TypeScript', 'Solana', 'Open Source'],
+    highlights: [
+      { label: 'Merged Upstream', tone: 'accent' },
+      { label: 'Open Source', tone: 'neutral' },
+    ],
+    stack: ['TypeScript', 'Solana'],
     href: 'https://github.com/MeteoraAg/damm-v2-sdk',
     hrefLabel: 'GitHub',
   },

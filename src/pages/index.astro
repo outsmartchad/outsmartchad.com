@@ -164,10 +164,28 @@ const featuredWorks = WORKS.filter((w) => w.featured);
               </div>
               <h3 class="work-tile__title">{work.name}</h3>
               <p class="work-tile__desc">{work.summary}</p>
+              <div class="metric-tags" aria-label="Key highlights">
+                {work.highlights.map((h) =>
+                  h.href ? (
+                    <a
+                      class:list={['metric-pill', h.tone === 'accent' && 'metric-pill--accent']}
+                      href={h.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {h.label} ↗
+                    </a>
+                  ) : (
+                    <span class:list={['metric-pill', h.tone === 'accent' && 'metric-pill--accent']}>
+                      {h.label}
+                    </span>
+                  )
+                )}
+              </div>
             </div>
 
             <div class="work-tile__foot">
-              <span class="work-tile__metric">{work.metric}</span>
+              <span class="work-tile__metric">{work.stack.join(' · ')}</span>
               <div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;justify-content:flex-end;">
                 {work.href ? (
                   <a class="work-tile__link" href={work.href} target="_blank" rel="noopener noreferrer">
@@ -178,9 +196,9 @@ const featuredWorks = WORKS.filter((w) => w.featured);
                     Details →
                   </a>
                 )}
-                {work.pressHref && (
-                  <a class="work-tile__link" href={work.pressHref} target="_blank" rel="noopener noreferrer">
-                    {work.pressLabel ?? 'Press'} ↗
+                {work.secondaryHref && (
+                  <a class="work-tile__link" href={work.secondaryHref} target="_blank" rel="noopener noreferrer">
+                    {work.secondaryLabel ?? 'More'} ↗
                   </a>
                 )}
               </div>
