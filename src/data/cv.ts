@@ -26,7 +26,7 @@ export const CV = {
       org: 'Personal Studio · Hong Kong',
       period: '2025 — Present',
       summary:
-        'Building across four areas: OpenDeaf and the OpenSign open-weights sign language model (starting with Hong Kong Sign Language and built to scale across all languages), visual gesture communication for autonomous robots (Universal Robot Sign Language), local LLM benchmarks on a single 128 GB DGX Spark, and multi-chain trading tools.',
+        'Building across three areas: OpenDeaf and the OpenSign open-weights sign language model (starting with Hong Kong Sign Language and built to scale across all languages), local LLM benchmarks on a single 128 GB DGX Spark, and multi-chain trading tools.',
     },
     {
       role: 'Founder & Sole Engineer',
@@ -92,5 +92,5 @@ export const CV = {
     },
   ] as CvSkillGroup[],
   languages: 'English · Cantonese (native) · Chinese',
-  note: 'Open to collaborations in local AI, robotics, and software engineering.',
+  note: 'Open to collaborations in local AI, sign language tech, and software engineering.',
 };

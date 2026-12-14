@@ -49,18 +49,6 @@ export const WORKS: WorkItem[] = [
     stack: ['OpenSign', '3D Sign Language', 'HKSL', 'All Languages'],
   },
   {
-    id: 'universal-robot-sign',
-    name: 'Universal Robot Sign Language',
-    date: '2026-12',
-    chapter: 'Sign Language',
-    status: 'In Progress',
-    featured: true,
-    summary:
-      'A visual sign language that lets robots from different makers coordinate using cameras and gestures alone — no cloud, radio, or shared network required.',
-    metric: 'Camera-only · No network needed',
-    stack: ['Vision', 'Robotics', 'Sign Language'],
-  },
-  {
     id: '321goshoot',
     name: '321GoShoot',
     date: '2026-04',

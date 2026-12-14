@@ -7,7 +7,8 @@ category: "research"
 tags: ["OpenDeaf", "Robotics", "Sign Language", "Protocols", "Cantonese"]
 epigraph: "My left may be your right. Between us sit only three containers, two pairs of eyes, and whatever care we take not to misunderstand."
 epigraphSource: "Studio notebook, December 2026"
-featured: true
+featured: false
+draft: true
 ---
 
 Almost all modern software assumes an invisible wire. Two machines want to agree on a fact, so they whisper through Wi-Fi, negotiate a JSON schema over TLS, and trust a cloud broker sitting in another hemisphere. Even our human interfaces assume sound — voice notes, spoken wake words, audio streams treated as the default currency of presence.
