@@ -4,7 +4,7 @@ export const SITE = {
   url: 'https://outsmartchad.com',
   title: 'Vincent So',
   handle: 'outsmartchad',
-  tagline: 'Personal blog, projects, books, art, and CV of Vincent So (outsmartchad).',
+  tagline: 'Personal blog, projects, books, local LLM recipes, and CV of Vincent So (outsmartchad).',
   motto: 'Work on what you enjoy. Ignore advice.',
   location: 'Hong Kong',
   coordinates: '22.3193° N, 114.1694° E',
@@ -23,7 +23,7 @@ export const SITE = {
     { label: 'Blog', href: '/blog' },
     { label: 'About', href: '/about' },
     { label: 'Books', href: '/books' },
-    { label: 'Arts', href: '/arts' },
+    { label: 'Recipes', href: '/recipes' },
     { label: 'CV', href: '/cv' },
   ],
 } as const;

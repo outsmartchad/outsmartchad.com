@@ -1,53 +1,12 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { ARTS } from '@/data/arts';
 ---
 
-<BaseLayout
-  title="Arts"
-  description="Paintings, prints, and visual art Vincent So likes."
->
-  <div class="reading-shell">
-    <header class="page-intro reveal">
-      <h1 class="display-title page-intro__title">Arts</h1>
-      <p class="page-intro__lead">
-        Paintings, prints, and visual art I like.
-      </p>
-    </header>
-
-    {ARTS.length > 0 ? (
-      <ul class="shelf-list">
-        {ARTS.map((item) => (
-          <li class="shelf-entry">
-            <div class="shelf-entry__meta">
-              {item.medium && <span class="shelf-entry__kind">{item.medium}</span>}
-              {item.year && <span>{item.year}</span>}
-            </div>
-            <div>
-              {item.image && (
-                <div class="plate-frame" style="margin-bottom:14px;">
-                  <img src={item.image} alt={`${item.title} by ${item.artist}`} loading="lazy" />
-                </div>
-              )}
-              <h2 class="shelf-entry__title">
-                {item.link ? (
-                  <a class="editorial-link" href={item.link} target="_blank" rel="noopener noreferrer">
-                    {item.title} ↗
-                  </a>
-                ) : (
-                  item.title
-                )}
-              </h2>
-              <p class="shelf-entry__author">{item.artist}</p>
-              {item.note && <p class="shelf-entry__note">{item.note}</p>}
-            </div>
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p style="color: var(--muted); font-family: var(--mono); font-size: 13px;">
-        No arts added yet.
-      </p>
-    )}
+<BaseLayout title="Recipes" description="Redirecting to DGX Spark Recipes.">
+  <meta http-equiv="refresh" content="0; url=/recipes" />
+  <div class="reading-shell" style="padding-top:72px;">
+    <p style="font:400 15px/1.7 var(--sans);color:var(--muted);">
+      Moved to <a class="editorial-link" href="/recipes">/recipes</a>.
+    </p>
   </div>
 </BaseLayout>

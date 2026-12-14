@@ -80,35 +80,18 @@ const featuredWorks = WORKS.filter((w) => w.featured);
             <a class="editorial-link" href="https://github.com/outsmartchad" target="_blank" rel="noopener noreferrer">reproducible benchmarks</a>.
           </p>
           <p>
-            This site holds my blog, projects, books, art, and CV.
+            This site holds my blog, projects, books, local LLM recipes, and CV.
           </p>
         </div>
 
         <div class="manifesto-actions">
           <a class="press-pill press-pill--solid" href="/blog">Read Blog</a>
+          <a class="press-pill" href="/recipes">Recipes</a>
           <a class="press-pill" href="/about">About Me</a>
           <a class="press-pill" href="/cv">CV</a>
         </div>
       </div>
     </section>
-
-    <!-- Frontispiece Image -->
-    <figure class="plate-figure reveal reveal-delay-1">
-      <div class="plate-frame">
-        <img
-          src="/images/harbor-plate.jpg"
-          alt="Monochrome harbor pier view in Hong Kong"
-          width="1800"
-          height="1012"
-          loading="eager"
-          decoding="async"
-        />
-      </div>
-      <figcaption class="plate-caption">
-        <span>Hong Kong</span>
-        <span>Press <kbd style="font:inherit;color:var(--ink);">t</kbd> for light / dark mode</span>
-      </figcaption>
-    </figure>
 
     <!-- Blog -->
     <section class="home-section reveal reveal-delay-2" aria-labelledby="blog-heading">
@@ -258,11 +241,11 @@ const featuredWorks = WORKS.filter((w) => w.featured);
           </p>
         </a>
 
-        <a class="room-card" href="/arts">
+        <a class="room-card" href="/recipes">
           <span class="room-card__eyebrow">02</span>
-          <h3 class="room-card__title">Arts</h3>
+          <h3 class="room-card__title">Recipes</h3>
           <p class="room-card__desc">
-            Paintings, prints, and visual art I like.
+            Reproducible single-DGX-Spark LLM recipes, architectures, and benchmarks.
           </p>
         </a>
 

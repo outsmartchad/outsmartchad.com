@@ -184,10 +184,10 @@ export const SPARK_BENCHMARKS: SparkBenchmarkRow[] = [
   {
     model: 'Qwen 3.8 Flash Next',
     engine: 'Hibana (fast)',
-    quant: 'NVFP4',
+    quant: '3-bit W3 + NVFP4 KV',
     decode1u: '101.7 tok/s',
     prefill: '3,796 tok/s @ 32K',
-    date: '2026-11-22',
+    date: '2026-11-21',
     repo: 'https://github.com/outsmartchad/qwen38-flash-next-single-dgx-spark-hibana',
   },
   {

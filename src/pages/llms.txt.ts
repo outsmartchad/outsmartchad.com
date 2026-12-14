@@ -23,7 +23,7 @@ export const GET: APIRoute = async () => {
     `- Blog: ${SITE.url}/blog`,
     `- About & Projects: ${SITE.url}/about`,
     `- Books: ${SITE.url}/books`,
-    `- Arts: ${SITE.url}/arts`,
+    `- Recipes: ${SITE.url}/recipes`,
     `- CV: ${SITE.url}/cv`,
     '',
     '## Writing',

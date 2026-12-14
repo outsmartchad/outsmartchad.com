@@ -7,6 +7,7 @@ interface Props {
   title?: string;
   description?: string;
   ogType?: 'website' | 'article';
+  ogImage?: string;
   publishedTime?: string;
   showReadingProgress?: boolean;
 }
@@ -15,6 +16,7 @@ const {
   title,
   description = SITE.tagline,
   ogType = 'website',
+  ogImage = '/images/recipes/recipes-frontispiece.jpg',
   publishedTime,
   showReadingProgress = false,
 } = Astro.props;
@@ -65,7 +67,7 @@ function isActive(href: string): boolean {
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={new URL('/images/harbor-plate.jpg', SITE.url).toString()} />
+    <meta property="og:image" content={new URL(ogImage, SITE.url).toString()} />
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
 
     <!-- Twitter / X -->
@@ -74,7 +76,7 @@ function isActive(href: string): boolean {
     <meta name="twitter:creator" content="@svincents2" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={new URL('/images/harbor-plate.jpg', SITE.url).toString()} />
+    <meta name="twitter:image" content={new URL(ogImage, SITE.url).toString()} />
 
     <!-- Feeds & AI Discovery -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

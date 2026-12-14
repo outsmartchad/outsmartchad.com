@@ -1,0 +1,1055 @@
+---
+import type { Recipe } from '@/data/recipes';
+import { RECIPES } from '@/data/recipes';
+
+interface Props {
+  kind: 'overview' | 'arch' | 'memory' | 'bench';
+  recipe?: Recipe;
+}
+
+const { kind, recipe } = Astro.props;
+
+const overviewSorted = [...RECIPES].sort((a, b) => b.decode1u - a.decode1u);
+
+const toneColor: Record<string, string> = {
+  accent: 'var(--accent)',
+  ink: 'var(--ink)',
+  blue: 'var(--link)',
+  muted: 'var(--muted)',
+  soft: 'var(--line-strong)',
+};
+---
+
+{kind === 'overview' && (
+  <figure class="recipe-figure">
+    <div class="recipe-figure__head">
+      <span class="recipe-figure__kicker">Fig. 01 · Single DGX Spark (128 GB GB10)</span>
+      <span class="recipe-figure__sub">Measured 1-user decode throughput vs peak unified memory across all 7 published recipes</span>
+    </div>
+    <div class="recipe-svg-wrap">
+      <svg
+        viewBox="0 0 880 350"
+        width="880"
+        height="350"
+        role="img"
+        aria-label="Comparison of 1-user decode speed and peak memory across 7 DGX Spark recipes"
+        class="recipe-svg"
+      >
+        <!-- Left Panel Header: 1-User Decode -->
+        <text x="16" y="24" class="svg-label-bold">1-USER DECODE (TOK/S)</text>
+        <text x="530" y="24" class="svg-label-bold">PEAK UNIFIED MEMORY (GIB / 121.7 GIB)</text>
+
+        <!-- Left gridlines (0, 25, 50, 75, 100 tok/s -> x: 220..495, width 275) -->
+        {[0, 25, 50, 75, 100].map((v) => {
+          const x = 220 + (v / 110) * 275;
+          return (
+            <g>
+              <line x1={x} y1="38" x2={x} y2="306" class="svg-grid" />
+              <text x={x} y="324" text-anchor="middle" class="svg-axis">{v}</text>
+            </g>
+          );
+        })}
+
+        <!-- Right gridlines (0, 32, 64, 96, 121.7 GiB -> x: 530..840, width 310) -->
+        {[0, 32, 64, 96, 121.7].map((v) => {
+          const x = 530 + (v / 128) * 310;
+          const isCap = v > 120;
+          return (
+            <g>
+              <line
+                x1={x}
+                y1="38"
+                x2={x}
+                y2="306"
+                class={isCap ? 'svg-limit-line' : 'svg-grid'}
+              />
+              <text
+                x={x}
+                y="324"
+                text-anchor="middle"
+                class={isCap ? 'svg-axis-accent' : 'svg-axis'}
+              >
+                {isCap ? '121.7' : v}
+              </text>
+            </g>
+          );
+        })}
+
+        {overviewSorted.map((r, i) => {
+          const y = 52 + i * 36;
+          const wDecode = Math.max(8, (r.decode1u / 110) * 275);
+          const wMem = Math.max(8, (r.memoryPeakGib / 128) * 310);
+          const isTop = i === 0;
+          return (
+            <g>
+              <text x="16" y={y + 11} class="svg-row-title">{r.modelName}</text>
+              <text x="16" y={y + 24} class="svg-row-sub">{r.engine} · {r.quant.split(' ')[0]}</text>
+
+              <!-- Decode bar -->
+              <rect
+                x="220"
+                y={y + 3}
+                width={wDecode}
+                height="18"
+                rx="4"
+                fill={isTop ? 'var(--accent)' : 'var(--ink)'}
+                fill-opacity={isTop ? '0.92' : '0.82'}
+              />
+              <text
+                x={220 + wDecode + 7}
+                y={y + 16}
+                class={isTop ? 'svg-val-accent' : 'svg-val'}
+              >
+                {r.decode1u.toFixed(r.decode1u % 1 === 0 ? 1 : 2)}
+              </text>
+
+              <!-- Memory bar -->
+              <rect
+                x="530"
+                y={y + 3}
+                width={wMem}
+                height="18"
+                rx="4"
+                fill={r.memoryPeakGib < 55 ? 'var(--link)' : 'var(--muted)'}
+                fill-opacity={r.memoryPeakGib < 55 ? '0.85' : '0.45'}
+              />
+              <text x={530 + wMem + 7} y={y + 16} class="svg-val">
+                {r.memoryPeakGib.toFixed(1)} GiB
+              </text>
+            </g>
+          );
+        })}
+
+        <text x="16" y="344" class="svg-footnote">
+          Workloads differ by recipe (thinking-on prose vs 64K greedy repeat); click any recipe below for exact protocol, prefill, and quality notes.
+        </text>
+      </svg>
+    </div>
+  </figure>
+)}
+
+{kind === 'arch' && recipe && recipe.archKind === 'qwen38' && (
+  <figure class="recipe-figure">
+    <div class="recipe-figure__head">
+      <span class="recipe-figure__kicker">Architecture Blueprint · Qwen3.8 Flash Next</span>
+      <span class="recipe-figure__sub">180B total (125B trunk / 6B active + 51B n-gram PLE + 4B MTP) · 48 layers = 12 × (3 GDN + 1 QSA)</span>
+    </div>
+    <div class="recipe-svg-wrap">
+      <svg viewBox="0 0 880 330" width="880" height="330" role="img" aria-label="Qwen3.8 Flash Next architecture diagram" class="recipe-svg">
+        <defs>
+          <marker id="arr-qwen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" />
+          </marker>
+          <marker id="arr-qwen-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+
+        <!-- Input & Embeddings -->
+        <rect x="18" y="42" width="136" height="92" rx="8" class="svg-box" />
+        <text x="86" y="66" text-anchor="middle" class="svg-box-kicker">INPUT</text>
+        <text x="86" y="86" text-anchor="middle" class="svg-box-title">Token IDs</text>
+        <text x="86" y="104" text-anchor="middle" class="svg-box-sub">248,320 vocab</text>
+        <text x="86" y="119" text-anchor="middle" class="svg-box-sub">2,560-d embed</text>
+
+        <!-- 51B PLE n-gram table (Host mmap) -->
+        <rect x="18" y="182" width="194" height="106" rx="8" class="svg-box-dashed" />
+        <text x="115" y="206" text-anchor="middle" class="svg-box-kicker-accent">51B N-GRAM PLE · MMAP SSD</text>
+        <text x="115" y="226" text-anchor="middle" class="svg-box-title">Bigram + Trigram Table</text>
+        <text x="115" y="244" text-anchor="middle" class="svg-box-sub">8 + 8 hash heads → 16 rows/tok</text>
+        <text x="115" y="260" text-anchor="middle" class="svg-box-sub">Prefetched via host page cache</text>
+        <text x="115" y="275" text-anchor="middle" class="svg-box-sub">Injected before Layer 2</text>
+
+        <!-- Arrow Input -> 4-Stream Trunk -->
+        <line x1="154" y1="88" x2="232" y2="88" class="svg-arrow" marker-end="url(#arr-qwen)" />
+        <!-- Arrow PLE -> Trunk -->
+        <path d="M 212 225 L 258 225 L 258 178" fill="none" class="svg-arrow-accent" marker-end="url(#arr-qwen-acc)" />
+
+        <!-- 4-Stream Gated Residual + 12x Repeating Group -->
+        <rect x="236" y="22" width="424" height="266" rx="10" class="svg-panel" />
+        <text x="256" y="46" class="svg-box-kicker">125B LANGUAGE TRUNK · 48 LAYERS (12 × 4-LAYER GROUPS) · ~6B ACTIVE</text>
+
+        <!-- 4 Parallel Residual Lines -->
+        <text x="256" y="68" class="svg-row-sub">4× Gated Residual Streams (4 × 2,560-d · 320-d bottleneck read/write gates)</text>
+        {[0, 1, 2, 3].map((i) => (
+          <line x1="256" y1={78 + i * 5} x2="640" y2={78 + i * 5} stroke="var(--link)" stroke-width="1.2" stroke-opacity="0.55" />
+        ))}
+
+        <!-- 3x GDN Blocks -->
+        {[0, 1, 2].map((i) => {
+          const x = 256 + i * 94;
+          return (
+            <g>
+              <rect x={x} y="106" width="84" height="72" rx="7" class="svg-box-blue" />
+              <text x={x + 42} y="126" text-anchor="middle" class="svg-box-kicker-blue">GDN #{i + 1}</text>
+              <text x={x + 42} y="143" text-anchor="middle" class="svg-box-sub-ink">Gated</text>
+              <text x={x + 42} y="157" text-anchor="middle" class="svg-box-sub-ink">DeltaNet</text>
+              <text x={x + 42} y="171" text-anchor="middle" class="svg-box-tiny">O(1) state</text>
+            </g>
+          );
+        })}
+
+        <!-- 1x QSA Block -->
+        <rect x="538" y="106" width="102" height="72" rx="7" class="svg-box-accent" />
+        <text x="589" y="126" text-anchor="middle" class="svg-box-kicker-accent">QSA #4</text>
+        <text x="589" y="143" text-anchor="middle" class="svg-box-sub-ink">Sparse Attn</text>
+        <text x="589" y="157" text-anchor="middle" class="svg-box-tiny">512×4 = 2,048</text>
+        <text x="589" y="171" text-anchor="middle" class="svg-box-tiny">24Q / 2KV heads</text>
+
+        <!-- MoE Bar inside every layer -->
+        <rect x="256" y="196" width="384" height="74" rx="8" class="svg-box" />
+        <text x="448" y="217" text-anchor="middle" class="svg-box-kicker">AFTER EVERY MIXER (48×)</text>
+        <text x="448" y="236" text-anchor="middle" class="svg-box-title">Sparse MoE: 10 of 512 Routed Experts + 1 Shared Expert</text>
+        <text x="448" y="255" text-anchor="middle" class="svg-box-sub">640 intermediate width · 480 expert selections per token · Engine: {recipe.engine} ({recipe.quant})</text>
+
+        <!-- Output + MTP -->
+        <line x1="660" y1="120" x2="694" y2="120" class="svg-arrow" marker-end="url(#arr-qwen)" />
+
+        <rect x="698" y="42" width="164" height="108" rx="8" class="svg-box" />
+        <text x="780" y="66" text-anchor="middle" class="svg-box-kicker">HEAD</text>
+        <text x="780" y="86" text-anchor="middle" class="svg-box-title">Global Mixer</text>
+        <text x="780" y="104" text-anchor="middle" class="svg-box-sub">248,320 logits</text>
+        <text x="780" y="120" text-anchor="middle" class="svg-box-sub">Verify &amp; Commit</text>
+        <text x="780" y="136" text-anchor="middle" class="svg-box-tiny">{recipe.decode1uLabel}</text>
+
+        <rect x="698" y="178" width="164" height="110" rx="8" class="svg-box-accent" />
+        <text x="780" y="201" text-anchor="middle" class="svg-box-kicker-accent">4B MTP DRAFTER</text>
+        <text x="780" y="220" text-anchor="middle" class="svg-box-title">Speculative Loop</text>
+        <text x="780" y="239" text-anchor="middle" class="svg-box-sub">{recipe.speculative}</text>
+        <text x="780" y="256" text-anchor="middle" class="svg-box-tiny">Proposes lookahead</text>
+        <text x="780" y="271" text-anchor="middle" class="svg-box-tiny">Verified in 1 target pass</text>
+
+        <line x1="780" y1="150" x2="780" y2="174" class="svg-arrow-accent" marker-end="url(#arr-qwen-acc)" />
+        <text x="18" y="315" class="svg-footnote">
+          {recipe.slug === 'qwen38-flash-next-tensorfold'
+            ? 'TensorFold also loads the 27-layer 1,152-d vision/video encoder (16×16 patches, 2-frame temporal merge) into the same 2,560-d stream.'
+            : 'Text-focused launch profile skips the vision projector so maximum unified memory stays dedicated to weights, KV cache, and GDN state.'}
+        </text>
+      </svg>
+    </div>
+  </figure>
+)}
+
+{kind === 'arch' && recipe && recipe.archKind === 'glm53' && (
+  <figure class="recipe-figure">
+    <div class="recipe-figure__head">
+      <span class="recipe-figure__kicker">Architecture Blueprint · GLM 5.3 Flash</span>
+      <span class="recipe-figure__sub">321B total / ~18B active · 45 blocks (34 KDA + 11 Sparse MLA) · Elastic 288-Expert Bank</span>
+    </div>
+    <div class="recipe-svg-wrap">
+      <svg viewBox="0 0 880 320" width="880" height="320" role="img" aria-label="GLM 5.3 Flash architecture and elastic expert bank diagram" class="recipe-svg">
+        <defs>
+          <marker id="arr-glm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" />
+          </marker>
+          <marker id="arr-glm-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+
+        <!-- Prompt -->
+        <rect x="18" y="42" width="128" height="90" rx="8" class="svg-box" />
+        <text x="82" y="68" text-anchor="middle" class="svg-box-kicker">PREFIX</text>
+        <text x="82" y="88" text-anchor="middle" class="svg-box-title">64K Context</text>
+        <text x="82" y="106" text-anchor="middle" class="svg-box-sub">4-stream</text>
+        <text x="82" y="121" text-anchor="middle" class="svg-box-sub">Hyper-Conn.</text>
+
+        <line x1="146" y1="87" x2="178" y2="87" class="svg-arrow" marker-end="url(#arr-glm)" />
+
+        <!-- 45 Main Blocks -->
+        <rect x="182" y="20" width="430" height="174" rx="10" class="svg-panel" />
+        <text x="202" y="44" class="svg-box-kicker">45 MAIN DECODER BLOCKS (3 DENSE + 42 SPARSE MOE)</text>
+
+        <rect x="202" y="60" width="186" height="114" rx="8" class="svg-box-blue" />
+        <text x="295" y="84" text-anchor="middle" class="svg-box-kicker-blue">34 BLOCKS</text>
+        <text x="295" y="104" text-anchor="middle" class="svg-box-title">Kimi Delta Attention</text>
+        <text x="295" y="123" text-anchor="middle" class="svg-box-sub">Local conv + learned decay</text>
+        <text x="295" y="140" text-anchor="middle" class="svg-box-sub">Fixed recurrent prefix state</text>
+        <text x="295" y="157" text-anchor="middle" class="svg-box-tiny">Constant-time decode step</text>
+
+        <rect x="404" y="60" width="188" height="114" rx="8" class="svg-box-accent" />
+        <text x="498" y="84" text-anchor="middle" class="svg-box-kicker-accent">11 BLOCKS</text>
+        <text x="498" y="104" text-anchor="middle" class="svg-box-title">Sparse MLA</text>
+        <text x="498" y="123" text-anchor="middle" class="svg-box-sub">512-dim compressed KV latent</text>
+        <text x="498" y="140" text-anchor="middle" class="svg-box-sub">4-tok pooled indexer</text>
+        <text x="498" y="157" text-anchor="middle" class="svg-box-tiny">2,048-token selection + tail</text>
+
+        <!-- Elastic Expert Bank (Bottom) -->
+        <rect x="182" y="210" width="430" height="82" rx="10" class="svg-box-dashed" />
+        <text x="202" y="232" class="svg-box-kicker-accent">MAGNITUDE ELASTIC EXPERT BANK · 8 OF 288 ROUTED + 1 SHARED</text>
+        <text x="202" y="253" class="svg-box-title">247–287 / 288 Slots Resident in RAM · Overflow Paged from SSD</text>
+        <text x="202" y="273" class="svg-box-sub">UD-IQ2_XXS dynamic GGUF (102 GB on SSD) · shrinks gracefully under 64K prompt buffers</text>
+
+        <line x1="397" y1="194" x2="397" y2="207" class="svg-arrow-accent" marker-end="url(#arr-glm-acc)" />
+
+        <!-- Output + Embedded MTP -->
+        <line x1="612" y1="106" x2="646" y2="106" class="svg-arrow" marker-end="url(#arr-glm)" />
+        <rect x="650" y="42" width="210" height="128" rx="8" class="svg-box" />
+        <text x="755" y="68" text-anchor="middle" class="svg-box-kicker">OUTPUT + EMBEDDED MTP</text>
+        <text x="755" y="89" text-anchor="middle" class="svg-box-title">14.27 tok/s Decode</text>
+        <text x="755" y="109" text-anchor="middle" class="svg-box-sub">~18B active params/token</text>
+        <text x="755" y="126" text-anchor="middle" class="svg-box-sub">639.6 tok/s 64K prefill</text>
+        <text x="755" y="145" text-anchor="middle" class="svg-box-tiny">98.30 GiB peak process RSS</text>
+
+        <rect x="650" y="210" width="210" height="82" rx="8" class="svg-box" />
+        <text x="755" y="234" text-anchor="middle" class="svg-box-kicker">CONTEXT GUARDRAIL</text>
+        <text x="755" y="254" text-anchor="middle" class="svg-box-title">64,768 Tokens</text>
+        <text x="755" y="273" text-anchor="middle" class="svg-box-sub">1M stock profile OOMs; 64K runs</text>
+      </svg>
+    </div>
+  </figure>
+)}
+
+{kind === 'arch' && recipe && recipe.archKind === 'inkling2' && (
+  <figure class="recipe-figure">
+    <div class="recipe-figure__head">
+      <span class="recipe-figure__kicker">Architecture Blueprint · Inkling 2 Mini</span>
+      <span class="recipe-figure__sub">26.4B stored (24 layers) → 48 logical visits via 3× Core Loop + 4-Tap DSpark Drafter</span>
+    </div>
+    <div class="recipe-svg-wrap">
+      <svg viewBox="0 0 880 330" width="880" height="330" role="img" aria-label="Inkling 2 Mini looped 24 to 48 layer architecture diagram" class="recipe-svg">
+        <defs>
+          <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" />
+          </marker>
+          <marker id="arr-ink-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+
+        <!-- Prelude -->
+        <rect x="20" y="54" width="145" height="122" rx="8" class="svg-box" />
+        <text x="92" y="78" text-anchor="middle" class="svg-box-kicker">STAGE 1 · 6 VISITS</text>
+        <text x="92" y="100" text-anchor="middle" class="svg-box-title">Prelude</text>
+        <text x="92" y="119" text-anchor="middle" class="svg-box-sub">Stored Layers 0–5</text>
+        <text x="92" y="137" text-anchor="middle" class="svg-box-tiny">5× Sliding (1,024)</text>
+        <text x="92" y="152" text-anchor="middle" class="svg-box-tiny">1× Global + Conv-4</text>
+        <text x="92" y="167" text-anchor="middle" class="svg-box-tiny">8/128 MoE</text>
+
+        <line x1="165" y1="115" x2="210" y2="115" class="svg-arrow" marker-end="url(#arr-ink)" />
+
+        <!-- Looped Core -->
+        <rect x="214" y="30" width="322" height="170" rx="10" class="svg-panel" />
+        <text x="375" y="54" text-anchor="middle" class="svg-box-kicker-accent">STAGE 2 · LOOPED 3× = 36 LOGICAL VISITS</text>
+
+        <rect x="234" y="68" width="282" height="62" rx="8" class="svg-box-accent" />
+        <text x="375" y="92" text-anchor="middle" class="svg-box-title">Shared Core Weights · Layers 6–17</text>
+        <text x="375" y="112" text-anchor="middle" class="svg-box-sub">Same stored weights reused 3× · 3.4B → 5.4B eff. active</text>
+
+        <rect x="234" y="142" width="282" height="44" rx="7" class="svg-box-blue" />
+        <text x="375" y="161" text-anchor="middle" class="svg-box-sub-ink">Rank-64 Cross-Pass Message Controller</text>
+        <text x="375" y="177" text-anchor="middle" class="svg-box-tiny">48 reads/pass (separate Q, K, V, MoE gates) · 48 logical KV caches</text>
+
+        <!-- Loopback arc -->
+        <path d="M 516 99 C 562 99, 562 12, 375 12 C 194 12, 194 84, 210 84" fill="none" class="svg-arrow-accent" stroke-dasharray="4 3" marker-end="url(#arr-ink-acc)" />
+        <text x="375" y="23" text-anchor="middle" class="svg-axis-accent">PASS 1 → PASS 2 → PASS 3 (RE-READS PREVIOUS BLOCKS)</text>
+
+        <line x1="536" y1="115" x2="578" y2="115" class="svg-arrow" marker-end="url(#arr-ink)" />
+
+        <!-- Coda -->
+        <rect x="582" y="54" width="148" height="122" rx="8" class="svg-box" />
+        <text x="656" y="78" text-anchor="middle" class="svg-box-kicker">STAGE 3 · 6 VISITS</text>
+        <text x="656" y="100" text-anchor="middle" class="svg-box-title">Coda</text>
+        <text x="656" y="119" text-anchor="middle" class="svg-box-sub">Stored Layers 18–23</text>
+        <text x="656" y="137" text-anchor="middle" class="svg-box-tiny">
+          {recipe.slug === 'inkling-2-mini-vllm' ? 'MXFP8 on L20–23' : 'SQ-10 / SQ-20 pack'}
+        </text>
+        <text x="656" y="152" text-anchor="middle" class="svg-box-tiny">201K vocab · cap 30</text>
+        <text x="656" y="167" text-anchor="middle" class="svg-box-tiny">6 + 36 + 6 = 48 visits</text>
+
+        <!-- Output box -->
+        <line x1="730" y1="115" x2="758" y2="115" class="svg-arrow" marker-end="url(#arr-ink)" />
+        <rect x="762" y="64" width="102" height="102" rx="8" class="svg-box" />
+        <text x="813" y="96" text-anchor="middle" class="svg-box-kicker">LOGITS</text>
+        <text x="813" y="118" text-anchor="middle" class="svg-box-title">Next ID</text>
+        <text x="813" y="138" text-anchor="middle" class="svg-box-tiny">Verify 7 drafts</text>
+
+        <!-- DSpark 4-tap Drafter at bottom -->
+        <rect x="130" y="228" width="612" height="74" rx="9" class="svg-box-dashed" />
+        <text x="436" y="250" text-anchor="middle" class="svg-box-kicker-accent">NATIVE DSPARK SPECULATIVE DRAFTER · 3-LAYER + RANK-256 RECURRENT HEAD</text>
+        <text x="436" y="270" text-anchor="middle" class="svg-box-title">Taps 4 Hidden Depths: Visit 5 (Prelude), Visit 23 (Pass 2), Visit 41 (Pass 3), Visit 48 (Coda)</text>
+        <text x="436" y="289" text-anchor="middle" class="svg-box-sub">Proposes 7 speculative tokens per verification round (block size 8 = 1 anchor + 7 drafts)</text>
+
+        <!-- Tap lines -->
+        <line x1="92" y1="176" x2="215" y2="228" class="svg-arrow-accent" stroke-dasharray="3 3" />
+        <line x1="340" y1="200" x2="365" y2="228" class="svg-arrow-accent" stroke-dasharray="3 3" />
+        <line x1="440" y1="200" x2="465" y2="228" class="svg-arrow-accent" stroke-dasharray="3 3" />
+        <line x1="656" y1="176" x2="620" y2="228" class="svg-arrow-accent" stroke-dasharray="3 3" />
+      </svg>
+    </div>
+  </figure>
+)}
+
+{kind === 'arch' && recipe && recipe.archKind === 'hy4' && (
+  <figure class="recipe-figure">
+    <div class="recipe-figure__head">
+      <span class="recipe-figure__kicker">Architecture Blueprint · Tencent HY4 Flash</span>
+      <span class="recipe-figure__sub">~220B total (155.5B backbone / 11.3B active + ~64B Engram) · GPU Compute + NVMe-Mapped Engram</span>
+    </div>
+    <div class="recipe-svg-wrap">
+      <svg viewBox="0 0 880 330" width="880" height="330" role="img" aria-label="HY4 Flash hybrid GPU backbone and SSD-mapped Engram architecture diagram" class="recipe-svg">
+        <defs>
+          <marker id="arr-hy4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" />
+          </marker>
+          <marker id="arr-hy4-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+
+        <!-- GPU Path (Top) -->
+        <rect x="20" y="20" width="840" height="170" rx="10" class="svg-panel" />
+        <text x="40" y="44" class="svg-box-kicker">GB10 GPU PATH · 92.7 GIB SAMPLED PEAK · CUDA SM_121A</text>
+
+        <rect x="40" y="60" width="166" height="108" rx="8" class="svg-box" />
+        <text x="123" y="84" text-anchor="middle" class="svg-box-kicker">LAYERS 0–1</text>
+        <text x="123" y="104" text-anchor="middle" class="svg-box-title">2× Sparse MLA</text>
+        <text x="123" y="123" text-anchor="middle" class="svg-box-sub">KV Latent Rank 512</text>
+        <text x="123" y="140" text-anchor="middle" class="svg-box-sub">Layer 0 Dense FFN</text>
+        <text x="123" y="156" text-anchor="middle" class="svg-box-tiny">4× Identity Hyper-Conn</text>
+
+        <line x1="206" y1="114" x2="234" y2="114" class="svg-arrow" marker-end="url(#arr-hy4)" />
+
+        <rect x="238" y="60" width="232" height="108" rx="8" class="svg-box-blue" />
+        <text x="354" y="84" text-anchor="middle" class="svg-box-kicker-blue">LAYERS 2–41 · 10 × 4-BLOCK GROUPS</text>
+        <text x="354" y="104" text-anchor="middle" class="svg-box-title">3× Sliding-512 + 1× IndexPool</text>
+        <text x="354" y="123" text-anchor="middle" class="svg-box-sub">30 local + 12 sparse MLA blocks</text>
+        <text x="354" y="140" text-anchor="middle" class="svg-box-sub">IndexPool selects ≤2,048 positions</text>
+        <text x="354" y="156" text-anchor="middle" class="svg-box-tiny">196,608-tok F16 KV context</text>
+
+        <line x1="470" y1="114" x2="498" y2="114" class="svg-arrow" marker-end="url(#arr-hy4)" />
+
+        <rect x="502" y="60" width="186" height="108" rx="8" class="svg-box" />
+        <text x="595" y="84" text-anchor="middle" class="svg-box-kicker">BOTTLENECKED MOE</text>
+        <text x="595" y="104" text-anchor="middle" class="svg-box-title">16 / 512 + Shared</text>
+        <text x="595" y="123" text-anchor="middle" class="svg-box-sub">3,072 → 1,536 → 3,072</text>
+        <text x="595" y="140" text-anchor="middle" class="svg-box-sub">11.3B active / token</text>
+        <text x="595" y="156" text-anchor="middle" class="svg-box-tiny">Spark-4Bit-Fast GGUF</text>
+
+        <line x1="688" y1="114" x2="716" y2="114" class="svg-arrow" marker-end="url(#arr-hy4)" />
+
+        <rect x="720" y="60" width="122" height="108" rx="8" class="svg-box-accent" />
+        <text x="781" y="84" text-anchor="middle" class="svg-box-kicker-accent">DRAFT-MTP</text>
+        <text x="781" y="104" text-anchor="middle" class="svg-box-title">Prob. ×2</text>
+        <text x="781" y="123" text-anchor="middle" class="svg-box-sub">1u: 34.72 tok/s</text>
+        <text x="781" y="140" text-anchor="middle" class="svg-box-sub">5u: Off → 61.2</text>
+        <text x="781" y="156" text-anchor="middle" class="svg-box-tiny">120,832 vocab</text>
+
+        <!-- CPU + NVMe Engram Path (Bottom) -->
+        <rect x="20" y="218" width="840" height="88" rx="10" class="svg-box-dashed" />
+        <text x="40" y="242" class="svg-box-kicker-accent">GRACE CPU + NVME SSD MMAP · ~64B ENGRAM PHRASE TABLES (PER_LAYER_TOKEN_EMBD.WEIGHT)</text>
+        <text x="40" y="264" class="svg-box-title">8 Bigram + 8 Trigram Hash Lookups Injected at Layer Indices {'{'}1, 11, 21, 31{'}'}</text>
+        <text x="40" y="286" class="svg-box-sub">148.65 GiB disk file exceeds 121.69 GiB physical RAM — OS page cache faults in only hot phrase rows (22.3 GiB min MemAvailable)</text>
+
+        <!-- 4 injection arrows up into GPU stack -->
+        {[155, 290, 365, 440].map((x, idx) => (
+          <g>
+            <line x1={x} y1="218" x2={x} y2="174" class="svg-arrow-accent" marker-end="url(#arr-hy4-acc)" />
+            <text x={x + 16} y="206" text-anchor="middle" class="svg-axis-accent">L{[1, 11, 21, 31][idx]}</text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  </figure>
+)}
+
+{kind === 'memory' && recipe && (
+  <figure class="recipe-figure">
+    <div class="recipe-figure__head">
+      <span class="recipe-figure__kicker">Unified Memory Ledger · 128 GB DGX Spark (121.69 GiB Linux-Visible)</span>
+      <span class="recipe-figure__sub">{recipe.memoryLedger.caption}</span>
+    </div>
+    <div class="recipe-svg-wrap">
+      {(() => {
+        const cap = recipe.memoryLedger.totalGib;
+        const barX = 20;
+        const barW = 840;
+        let cursor = barX;
+        const placed = recipe.memoryLedger.segments.map((seg) => {
+          const w = Math.max(6, (seg.gib / cap) * barW);
+          const item = { ...seg, x: cursor, w };
+          cursor += w;
+          return item;
+        });
+        const usedTotal = recipe.memoryLedger.segments.reduce((acc, s) => acc + s.gib, 0);
+        const freeGib = Math.max(0, cap - usedTotal);
+        return (
+          <svg viewBox="0 0 880 185" width="880" height="185" role="img" aria-label={recipe.memoryLedger.caption} class="recipe-svg">
+            <!-- Ruler ticks -->
+            {[0, 32, 64, 96, 121.69].map((v) => {
+              const x = barX + (v / cap) * barW;
+              return (
+                <g>
+                  <line x1={x} y1="18" x2={x} y2="74" class="svg-grid" />
+                  <text x={v > 120 ? x - 2 : x} y="14" text-anchor={v === 0 ? 'start' : v > 120 ? 'end' : 'middle'} class="svg-axis">
+                    {v > 120 ? '121.69 GiB' : `${v} GiB`}
+                  </text>
+                </g>
+              );
+            })}
+
+            <!-- Background track -->
+            <rect x={barX} y="26" width={barW} height="38" rx="6" fill="var(--cream)" stroke="var(--line-strong)" stroke-width="1" />
+
+            <!-- Stacked segments -->
+            {placed.map((seg) => (
+              <g>
+                <rect
+                  x={seg.x}
+                  y="27"
+                  width={Math.max(2, seg.w - 1.5)}
+                  height="36"
+                  rx="3"
+                  fill={toneColor[seg.tone] ?? 'var(--ink)'}
+                  fill-opacity={seg.tone === 'soft' ? '0.45' : '0.88'}
+                />
+                {seg.w > 64 && (
+                  <text
+                    x={seg.x + seg.w / 2}
+                    y="49"
+                    text-anchor="middle"
+                    class={seg.tone === 'soft' ? 'svg-bar-dark' : 'svg-bar-light'}
+                  >
+                    {seg.gib.toFixed(1)} GiB
+                  </text>
+                )}
+              </g>
+            ))}
+
+            <!-- Legend chips -->
+            {placed.map((seg, idx) => {
+              const col = idx % 3;
+              const row = Math.floor(idx / 3);
+              const lx = 20 + col * 284;
+              const ly = 92 + row * 26;
+              return (
+                <g>
+                  <rect
+                    x={lx}
+                    y={ly - 9}
+                    width="11"
+                    height="11"
+                    rx="2.5"
+                    fill={toneColor[seg.tone] ?? 'var(--ink)'}
+                    fill-opacity={seg.tone === 'soft' ? '0.45' : '0.88'}
+                  />
+                  <text x={lx + 17} y={ly} class="svg-legend">
+                    {seg.label} ({seg.gib.toFixed(1)} GiB)
+                  </text>
+                </g>
+              );
+            })}
+
+            {freeGib > 4 && (
+              <g>
+                <rect x={20 + (placed.length % 3) * 284} y={92 + Math.floor(placed.length / 3) * 26 - 9} width="11" height="11" rx="2.5" fill="var(--cream)" stroke="var(--line-strong)" />
+                <text x={37 + (placed.length % 3) * 284} y={92 + Math.floor(placed.length / 3) * 26} class="svg-legend">
+                  Free Unified Pool (~{freeGib.toFixed(1)} GiB)
+                </text>
+              </g>
+            )}
+
+            <text x="20" y="168" class="svg-footnote">{recipe.memoryLedger.note.slice(0, 138)}{recipe.memoryLedger.note.length > 138 ? '…' : ''}</text>
+          </svg>
+        );
+      })()}
+    </div>
+    <figcaption class="recipe-figure__caption">{recipe.memoryLedger.note}</figcaption>
+  </figure>
+)}
+
+{kind === 'bench' && recipe && recipe.benchKind === 'hibana-curves' && (
+  <figure class="recipe-figure">
+    <div class="recipe-figure__head">
+      <span class="recipe-figure__kicker">Benchmark Chart · Multi-Stream Throughput &amp; Quality Trade-off</span>
+      <span class="recipe-figure__sub">Hibana Fast (W3 + Adaptive MTP ×8) vs Hibana Exact (NVFP4) vs TensorFold Control</span>
+    </div>
+    <div class="recipe-svg-wrap">
+      {(() => {
+        const fast = [101.7, 147.3, 172.2, 220.9, 213.8];
+        const exact = [50.8, 73.8, 88.4, 104.8, 116.6];
+        const tf = [44.5, 76.4, 99.4, 108.9, 111.4];
+        const xFor = (idx: number) => 68 + idx * 96;
+        const yFor = (v: number) => 248 - (v / 240) * 194;
+        const poly = (arr: number[]) => arr.map((v, i) => `${xFor(i)},${yFor(v).toFixed(1)}`).join(' ');
+        return (
+          <svg viewBox="0 0 880 300" width="880" height="300" role="img" aria-label="Hibana Fast vs Exact vs TensorFold 1 to 5 stream decode scaling and coding quality" class="recipe-svg">
+            <!-- Left Chart: 1-5 Streams -->
+            <text x="20" y="24" class="svg-label-bold">AGGREGATE DECODE (TOK/S · 1–5 STREAMS)</text>
+            {[0, 60, 120, 180, 240].map((v) => {
+              const y = yFor(v);
+              return (
+                <g>
+                  <line x1="56" y1={y} x2="472" y2={y} class="svg-grid" />
+                  <text x="48" y={y + 4} text-anchor="end" class="svg-axis">{v}</text>
+                </g>
+              );
+            })}
+            {[1, 2, 3, 4, 5].map((s, i) => (
+              <text x={xFor(i)} y="268" text-anchor="middle" class="svg-axis">{s}u</text>
+            ))}
+
+            <!-- Curves -->
+            <polyline points={poly(tf)} fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" />
+            <polyline points={poly(exact)} fill="none" stroke="var(--link)" stroke-width="2.4" />
+            <polyline points={poly(fast)} fill="none" stroke="var(--accent)" stroke-width="3" />
+
+            {fast.map((v, i) => (
+              <g>
+                <circle cx={xFor(i)} cy={yFor(v)} r="4.5" fill="var(--accent)" />
+                <text x={xFor(i)} y={yFor(v) - 10} text-anchor="middle" class="svg-val-accent">{v}</text>
+              </g>
+            ))}
+            {exact.map((v, i) => (
+              <g>
+                <circle cx={xFor(i)} cy={yFor(v)} r="3.8" fill="var(--link)" />
+                {(i === 0 || i === 4) && (
+                  <text x={xFor(i)} y={yFor(v) - 9} text-anchor="middle" class="svg-val-blue">{v}</text>
+                )}
+              </g>
+            ))}
+            {tf.map((v, i) => (
+              <g>
+                <circle cx={xFor(i)} cy={yFor(v)} r="3.5" fill="var(--muted)" />
+                {(i === 0 || i === 4) && (
+                  <text x={xFor(i)} y={yFor(v) + 15} text-anchor="middle" class="svg-axis">{v}</text>
+                )}
+              </g>
+            ))}
+
+            <!-- Legend -->
+            <line x1="62" y1="286" x2="82" y2="286" stroke="var(--accent)" stroke-width="3" />
+            <text x="88" y="290" class="svg-legend">Hibana Fast (W3)</text>
+            <line x1="210" y1="286" x2="230" y2="286" stroke="var(--link)" stroke-width="2.4" />
+            <text x="236" y="290" class="svg-legend">Hibana Exact</text>
+            <line x1="342" y1="286" x2="362" y2="286" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" />
+            <text x="368" y="290" class="svg-legend">TensorFold Control</text>
+
+            <!-- Right Panel: Quality & Multi-file Coding Scorecard -->
+            <line x1="504" y1="16" x2="504" y2="286" class="svg-grid" />
+            <text x="528" y="24" class="svg-label-bold">QUALITY &amp; CODING BENCHMARK (32K BUDGET)</text>
+
+            {[
+              { name: 'Hibana Exact', coding: 10, zh: '5/5 ZH', time: '10m 12s', color: 'var(--link)' },
+              { name: 'TensorFold 1.2.7', coding: 9, zh: '5/5 ZH', time: '6m 19s', color: 'var(--ink)' },
+              { name: 'Hibana Fast (W3)', coding: 7, zh: '3/5 ZH', time: '4m 31s', color: 'var(--accent)' },
+            ].map((row, idx) => {
+              const y = 66 + idx * 66;
+              const bw = (row.coding / 10) * 260;
+              return (
+                <g>
+                  <text x="528" y={y} class="svg-row-title">{row.name}</text>
+                  <text x="854" y={y} text-anchor="end" class="svg-axis">{row.zh} · {row.time}</text>
+                  <rect x="528" y={y + 10} width="260" height="18" rx="4" fill="var(--cream)" stroke="var(--line)" />
+                  <rect x="528" y={y + 10} width={bw} height="18" rx="4" fill={row.color} fill-opacity="0.86" />
+                  <text x="800" y={y + 23} class="svg-val">{row.coding}/10</text>
+                </g>
+              );
+            })}
+
+            <text x="528" y="274" class="svg-footnote">Independent feature checks on multi-file CLI patch task.</text>
+            <text x="528" y="290" class="svg-footnote">Fast finishes 2.2× sooner; Exact wins strict correctness.</text>
+          </svg>
+        );
+      })()}
+    </div>
+  </figure>
+)}
+
+{kind === 'bench' && recipe && recipe.benchKind === 'tensorfold-curves' && (
+  <figure class="recipe-figure">
+    <div class="recipe-figure__head">
+      <span class="recipe-figure__kicker">Benchmark Chart · Prose vs Code Scaling &amp; 4K–200K Prefill Flatness</span>
+      <span class="recipe-figure__sub">TensorFold 1.2.7 + NVFP4 QAD + FP8 KV + MTP ×6 on one DGX Spark</span>
+    </div>
+    <div class="recipe-svg-wrap">
+      {(() => {
+        const code = [81.5, 119.7, 145.7, 166.3, 174.5];
+        const proseOn = [56.0, 82.6, 102.3, 119.9, 125.6];
+        const proseOff = [50.1, 71.9, 90.8, 108.2, 115.6];
+        const lx = (i: number) => 62 + i * 92;
+        const ly = (v: number) => 246 - (v / 200) * 192;
+        const polyL = (arr: number[]) => arr.map((v, i) => `${lx(i)},${ly(v).toFixed(1)}`).join(' ');
+
+        const prefillPts = [
+          { lbl: '4K', v: 2292 },
+          { lbl: '8K', v: 2387 },
+          { lbl: '16K', v: 2351 },
+          { lbl: '32K', v: 2343 },
+          { lbl: '65K', v: 2283 },
+          { lbl: '131K', v: 2195 },
+          { lbl: '200K', v: 2099 },
+        ];
+        const rx = (i: number) => 538 + i * 52;
+        const ry = (v: number) => 246 - ((v - 1500) / 1100) * 192;
+        const polyR = prefillPts.map((p, i) => `${rx(i)},${ry(p.v).toFixed(1)}`).join(' ');
+
+        return (
+          <svg viewBox="0 0 880 300" width="880" height="300" role="img" aria-label="TensorFold prose vs code decode scaling and 4K to 200K prefill stability" class="recipe-svg">
+            <!-- Left: Decode Scaling -->
+            <text x="20" y="24" class="svg-label-bold">AGGREGATE DECODE (TOK/S · 1–5 STREAMS)</text>
+            {[0, 50, 100, 150, 200].map((v) => (
+              <g>
+                <line x1="52" y1={ly(v)} x2="448" y2={ly(v)} class="svg-grid" />
+                <text x="44" y={ly(v) + 4} text-anchor="end" class="svg-axis">{v}</text>
+              </g>
+            ))}
+            {[1, 2, 3, 4, 5].map((s, i) => (
+              <text x={lx(i)} y="266" text-anchor="middle" class="svg-axis">{s}u</text>
+            ))}
+
+            <polyline points={polyL(proseOff)} fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 4" />
+            <polyline points={polyL(proseOn)} fill="none" stroke="var(--link)" stroke-width="2.5" />
+            <polyline points={polyL(code)} fill="none" stroke="var(--accent)" stroke-width="3" />
+
+            {code.map((v, i) => (
+              <g>
+                <circle cx={lx(i)} cy={ly(v)} r="4.2" fill="var(--accent)" />
+                <text x={lx(i)} y={ly(v) - 10} text-anchor="middle" class="svg-val-accent">{v}</text>
+              </g>
+            ))}
+            {proseOn.map((v, i) => (
+              <g>
+                <circle cx={lx(i)} cy={ly(v)} r="3.6" fill="var(--link)" />
+                {(i === 0 || i === 4) && <text x={lx(i)} y={ly(v) - 9} text-anchor="middle" class="svg-val-blue">{v}</text>}
+              </g>
+            ))}
+            <line x1="56" y1="286" x2="76" y2="286" stroke="var(--accent)" stroke-width="3" />
+            <text x="82" y="290" class="svg-legend">Code (MTP)</text>
+            <line x1="172" y1="286" x2="192" y2="286" stroke="var(--link)" stroke-width="2.5" />
+            <text x="198" y="290" class="svg-legend">Prose (think on)</text>
+            <line x1="322" y1="286" x2="342" y2="286" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 4" />
+            <text x="348" y="290" class="svg-legend">Prose (off)</text>
+
+            <!-- Right: 4K -> 200K Prefill Flatness -->
+            <line x1="484" y1="16" x2="484" y2="286" class="svg-grid" />
+            <text x="504" y="24" class="svg-label-bold">FRESH PREFILL 4K → 200K TOKENS (TOK/S)</text>
+            {[1600, 1900, 2200, 2500].map((v) => (
+              <g>
+                <line x1="528" y1={ry(v)} x2="862" y2={ry(v)} class="svg-grid" />
+                <text x="522" y={ry(v) + 4} text-anchor="end" class="svg-axis">{v}</text>
+              </g>
+            ))}
+            <polyline points={polyR} fill="none" stroke="var(--accent)" stroke-width="2.8" />
+            {prefillPts.map((p, i) => (
+              <g>
+                <circle cx={rx(i)} cy={ry(p.v)} r="4" fill="var(--accent)" />
+                <text x={rx(i)} y="266" text-anchor="middle" class="svg-axis">{p.lbl}</text>
+                {(i === 0 || i === 3 || i === 6) && (
+                  <text x={rx(i)} y={ry(p.v) - 10} text-anchor="middle" class="svg-val-accent">{p.v}</text>
+                )}
+              </g>
+            ))}
+            <text x="504" y="288" class="svg-footnote">Only -12% prefill drop across 50× context growth (7/7 exact retrieval).</text>
+          </svg>
+        );
+      })()}
+    </div>
+  </figure>
+)}
+
+{kind === 'bench' && recipe && recipe.benchKind === 'hy4-mtp-inversion' && (
+  <figure class="recipe-figure">
+    <div class="recipe-figure__head">
+      <span class="recipe-figure__kicker">Benchmark Chart · The Speculative Decoding Concurrency Inversion</span>
+      <span class="recipe-figure__sub">Probabilistic MTP ×2 wins 1-user (+27% median), while turning MTP off wins 5-user (+9% &amp; 3.5× lower TTFT)</span>
+    </div>
+    <div class="recipe-svg-wrap">
+      <svg viewBox="0 0 880 286" width="880" height="286" role="img" aria-label="HY4 Flash MTP sweep at 1 user vs 5 users" class="recipe-svg">
+        <!-- Left: 1 User MTP Sweep -->
+        <text x="20" y="24" class="svg-label-bold">1 USER MEDIAN DECODE (TOK/S)</text>
+        {[
+          { lbl: 'Prob. MTP ×2 (default)', val: 32.76, peak: '34.72 peak', accent: true },
+          { lbl: 'Greedy MTP ×2', val: 30.75, peak: '32.34 peak', accent: false },
+          { lbl: 'Greedy MTP ×3 (41% acc)', val: 28.12, peak: '30.49 peak', accent: false },
+          { lbl: 'MTP Off (baseline)', val: 25.78, peak: '26.00 peak', accent: false },
+          { lbl: 'Greedy MTP ×5 (26% acc)', val: 22.0, peak: '23.49 peak', accent: false },
+        ].map((r, i) => {
+          const y = 52 + i * 42;
+          const w = (r.val / 38) * 235;
+          return (
+            <g>
+              <text x="20" y={y + 13} class="svg-row-sub">{r.lbl}</text>
+              <rect x="196" y={y} width={w} height="20" rx="4" fill={r.accent ? 'var(--accent)' : 'var(--ink)'} fill-opacity={r.accent ? '0.9' : '0.68'} />
+              <text x={196 + w + 8} y={y + 14} class={r.accent ? 'svg-val-accent' : 'svg-val'}>{r.val.toFixed(2)}</text>
+            </g>
+          );
+        })}
+
+        <!-- Right: 5 Users Concurrency Inversion -->
+        <line x1="490" y1="16" x2="490" y2="268" class="svg-grid" />
+        <text x="514" y="24" class="svg-label-bold">5 CONCURRENT USERS AGGREGATE (INVERSION)</text>
+        {[
+          { lbl: 'MTP Off (Winner)', val: 61.15, ttft: '202 ms TTFT', accent: true },
+          { lbl: 'MTP ×1', val: 59.21, ttft: '211 ms TTFT', accent: false },
+          { lbl: 'MTP ×3', val: 56.09, ttft: '707 ms TTFT', accent: false },
+        ].map((r, i) => {
+          const y = 62 + i * 58;
+          const w = (r.val / 72) * 265;
+          return (
+            <g>
+              <text x="514" y={y} class="svg-row-title">{r.lbl}</text>
+              <text x="858" y={y} text-anchor="end" class={r.accent ? 'svg-val-accent' : 'svg-axis'}>{r.ttft}</text>
+              <rect x="514" y={y + 8} width="265" height="20" rx="4" fill="var(--cream)" stroke="var(--line)" />
+              <rect x="514" y={y + 8} width={w} height="20" rx="4" fill={r.accent ? 'var(--accent)' : 'var(--link)'} fill-opacity="0.84" />
+              <text x="790" y={y + 22} class={r.accent ? 'svg-val-accent' : 'svg-val'}>{r.val} tok/s</text>
+            </g>
+          );
+        })}
+
+        <text x="20" y="274" class="svg-footnote">Left: Bandwidth-bound solo stream benefits from probabilistic ×2 drafting. Right: Batched 5-stream decode wins with MTP disabled.</text>
+      </svg>
+    </div>
+  </figure>
+)}
+
+{kind === 'bench' && recipe && recipe.benchKind === 'inkling-strata-compare' && (
+  <figure class="recipe-figure">
+    <div class="recipe-figure__head">
+      <span class="recipe-figure__kicker">Benchmark Chart · Strata SQ-10 vs SQ-20 vs vLLM on Inkling 2 Mini</span>
+      <span class="recipe-figure__sub">Throughput, cold prefill, and GPU memory footprint compared side by side</span>
+    </div>
+    <div class="recipe-svg-wrap">
+      <svg viewBox="0 0 880 280" width="880" height="280" role="img" aria-label="Inkling 2 Mini Strata SQ-10 vs SQ-20 vs vLLM comparison" class="recipe-svg">
+        {[
+          {
+            title: '1-USER DECODE (TOK/S)',
+            x: 20,
+            max: 50,
+            items: [
+              { lbl: 'SQ-10', v: 44.43, c: 'var(--accent)' },
+              { lbl: 'vLLM', v: 42.68, c: 'var(--link)' },
+              { lbl: 'SQ-20', v: 36.4, c: 'var(--ink)' },
+            ],
+          },
+          {
+            title: '5-USER AGG (TOK/S)',
+            x: 235,
+            max: 120,
+            items: [
+              { lbl: 'vLLM', v: 107.81, c: 'var(--link)' },
+              { lbl: 'SQ-10', v: 96.47, c: 'var(--accent)' },
+              { lbl: 'SQ-20', v: 80.16, c: 'var(--ink)' },
+            ],
+          },
+          {
+            title: '32K PREFILL (TOK/S)',
+            x: 450,
+            max: 3500,
+            items: [
+              { lbl: 'vLLM', v: 3149, c: 'var(--link)' },
+              { lbl: 'SQ-10', v: 1152, c: 'var(--accent)' },
+              { lbl: 'SQ-20', v: 1118, c: 'var(--ink)' },
+            ],
+          },
+          {
+            title: 'GPU PEAK (GIB · LOWER BETTER)',
+            x: 665,
+            max: 90,
+            items: [
+              { lbl: 'SQ-10', v: 35.8, c: 'var(--accent)' },
+              { lbl: 'SQ-20', v: 43.7, c: 'var(--ink)' },
+              { lbl: 'vLLM', v: 81.7, c: 'var(--link)' },
+            ],
+          },
+        ].map((panel) => (
+          <g>
+            <text x={panel.x} y="24" class="svg-label-bold">{panel.title}</text>
+            {panel.items.map((it, idx) => {
+              const bx = panel.x + idx * 62;
+              const h = Math.max(12, (it.v / panel.max) * 165);
+              const by = 220 - h;
+              return (
+                <g>
+                  <rect x={bx} y={by} width="46" height={h} rx="4" fill={it.c} fill-opacity="0.86" />
+                  <text x={bx + 23} y={by - 7} text-anchor="middle" class="svg-val">{it.v}</text>
+                  <text x={bx + 23} y="238" text-anchor="middle" class="svg-axis">{it.lbl}</text>
+                </g>
+              );
+            })}
+            <line x1={panel.x} y1="220" x2={panel.x + 178} y2="220" class="svg-grid" />
+          </g>
+        ))}
+
+        <text x="20" y="268" class="svg-footnote">
+          SQ-10 leads 1-user decode (44.43 tok/s) at 56% lower peak RAM than vLLM; SQ-20 preserves 100% top-1 agreement; vLLM dominates long cold prefill (2.7× faster).
+        </text>
+      </svg>
+    </div>
+  </figure>
+)}
+
+{kind === 'bench' && recipe && recipe.benchKind === 'inkling-vllm-compare' && (
+  <figure class="recipe-figure">
+    <div class="recipe-figure__head">
+      <span class="recipe-figure__kicker">Benchmark Chart · vLLM Prefill Scaling, DSpark Ablation &amp; KV Pool</span>
+      <span class="recipe-figure__sub">Official NVFP4/MXFP8 Inkling 2 Mini tuned across DSpark ×7 and Auto vs FP8 E4M3 KV</span>
+    </div>
+    <div class="recipe-svg-wrap">
+      <svg viewBox="0 0 880 276" width="880" height="276" role="img" aria-label="Inkling 2 Mini vLLM benchmarks and KV tuning" class="recipe-svg">
+        <!-- Left: Cold Prefill 32K vs 128K -->
+        <text x="20" y="24" class="svg-label-bold">COLD PREFILL THROUGHPUT (TOK/S)</text>
+        {[
+          { lbl: 'vLLM · 32K Cold', v: 3149, ttft: '10.40 s TTFT', c: 'var(--accent)' },
+          { lbl: 'vLLM · 128K Cold', v: 2464, ttft: '53.19 s TTFT', c: 'var(--accent)' },
+          { lbl: 'Strata SQ-10 · 32K', v: 1152, ttft: '28.43 s TTFT', c: 'var(--muted)' },
+          { lbl: 'Strata SQ-10 · 128K', v: 632, ttft: '207.51 s TTFT', c: 'var(--muted)' },
+        ].map((r, i) => {
+          const y = 52 + i * 48;
+          const w = (r.v / 3500) * 260;
+          return (
+            <g>
+              <text x="20" y={y} class="svg-row-sub">{r.lbl}</text>
+              <text x="456" y={y} text-anchor="end" class="svg-axis">{r.ttft}</text>
+              <rect x="20" y={y + 8} width={w} height="18" rx="4" fill={r.c} fill-opacity="0.86" />
+              <text x={20 + w + 8} y={y + 21} class="svg-val">{r.v.toLocaleString()} tok/s</text>
+            </g>
+          );
+        })}
+
+        <!-- Right: KV Capacity & DSpark Ablation -->
+        <line x1="486" y1="16" x2="486" y2="256" class="svg-grid" />
+        <text x="512" y="24" class="svg-label-bold">SHARED KV POOL CAPACITY (TOKENS)</text>
+        {[
+          { lbl: 'FP8 E4M3 KV (+40%)', v: 836176, c: 'var(--link)' },
+          { lbl: 'Auto KV (default)', v: 599083, c: 'var(--ink)' },
+        ].map((r, i) => {
+          const y = 52 + i * 46;
+          const w = (r.v / 920000) * 260;
+          return (
+            <g>
+              <text x="512" y={y} class="svg-row-sub">{r.lbl}</text>
+              <rect x="512" y={y + 8} width={w} height="18" rx="4" fill={r.c} fill-opacity="0.85" />
+              <text x={512 + w + 8} y={y + 21} class="svg-val">{Math.round(r.v / 1000)}K</text>
+            </g>
+          );
+        })}
+
+        <text x="512" y="168" class="svg-label-bold">DSPARK ×7 SPECULATIVE ABLATION (1U)</text>
+        {[
+          { lbl: 'DSpark ×7 On (peak)', v: 42.7, c: 'var(--accent)' },
+          { lbl: 'DSpark Off (median)', v: 37.84, c: 'var(--muted)' },
+        ].map((r, i) => {
+          const y = 192 + i * 38;
+          const w = (r.v / 50) * 260;
+          return (
+            <g>
+              <text x="512" y={y} class="svg-row-sub">{r.lbl}</text>
+              <rect x="512" y={y + 7} width={w} height="16" rx="4" fill={r.c} fill-opacity="0.85" />
+              <text x={512 + w + 8} y={y + 19} class="svg-val">{r.v} tok/s</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  </figure>
+)}
+
+{kind === 'bench' && recipe && recipe.benchKind === 'qwen38-magnitude-compare' && (
+  <figure class="recipe-figure">
+    <div class="recipe-figure__head">
+      <span class="recipe-figure__kicker">Benchmark Chart · Qwen3.8 Across 3 Spark Engines &amp; Q8_0 MTP Acceptance</span>
+      <span class="recipe-figure__sub">Comparing Magnitude Q2_0 (50.25 GiB) against TensorFold NVFP4 (83.5 GiB) and Hibana Fast W3 (101.2 GiB)</span>
+    </div>
+    <div class="recipe-svg-wrap">
+      <svg viewBox="0 0 880 278" width="880" height="278" role="img" aria-label="Qwen3.8 Flash Next three-engine comparison and MTP acceptance" class="recipe-svg">
+        <!-- Left: 3-Engine Pareto (Decode vs RAM) -->
+        <text x="20" y="24" class="svg-label-bold">QWEN3.8 ON ONE SPARK · SPEED VS RAM</text>
+        {[
+          { name: 'Hibana Fast (3-bit W3)', tok: 101.7, mem: 101.2, c: 'var(--muted)' },
+          { name: 'Magnitude (GSQ-RCO Q2_0)', tok: 81.99, mem: 50.25, c: 'var(--accent)' },
+          { name: 'TensorFold (NVFP4 QAD)', tok: 56.0, mem: 83.5, c: 'var(--link)' },
+        ].map((r, i) => {
+          const y = 52 + i * 68;
+          const wTok = (r.tok / 115) * 290;
+          const wMem = (r.mem / 122) * 290;
+          return (
+            <g>
+              <text x="20" y={y} class="svg-row-title">{r.name}</text>
+              <rect x="20" y={y + 8} width={wTok} height="15" rx="3.5" fill={r.c} fill-opacity="0.9" />
+              <text x={20 + wTok + 8} y={y + 19} class="svg-val">{r.tok} tok/s</text>
+              <rect x="20" y={y + 28} width={wMem} height="12" rx="3" fill={r.c} fill-opacity="0.32" />
+              <text x={20 + wMem + 8} y={y + 38} class="svg-axis">{r.mem} GiB peak</text>
+            </g>
+          );
+        })}
+
+        <!-- Right: Q8_0 MTP Acceptance & Resident Experts -->
+        <line x1="484" y1="16" x2="484" y2="256" class="svg-grid" />
+        <text x="512" y="24" class="svg-label-bold">Q8_0 MTP DRAFT ACCEPTANCE (64K REPEAT)</text>
+
+        <rect x="512" y="48" width="340" height="30" rx="6" fill="var(--cream)" stroke="var(--line-strong)" />
+        <rect x="512" y="48" width={340 * (425 / 502)} height="30" rx="6" fill="var(--accent)" fill-opacity="0.88" />
+        <text x="652" y="68" text-anchor="middle" class="svg-bar-light">425 / 502 Accepted (84.7%)</text>
+
+        <text x="512" y="114" class="svg-label-bold">EXPERT BANK RESIDENCY (512 TOTAL SLOTS)</text>
+        <rect x="512" y="132" width="340" height="28" rx="6" fill="var(--link)" fill-opacity="0.84" />
+        <text x="682" y="150" text-anchor="middle" class="svg-bar-light">512 / 512 Resident in RAM · 0 B Disk Spill</text>
+
+        <text x="512" y="196" class="svg-label-bold">64K COLD PASSES (64,354 INPUT TOKENS)</text>
+        <text x="512" y="218" class="svg-row-sub">Pass 1: 81.99 tok/s decode · 739.0 tok/s prefill · 87.18 s TTFT</text>
+        <text x="512" y="238" class="svg-row-sub">Pass 2: 63.88 tok/s decode · 743.6 tok/s prefill · 86.65 s TTFT</text>
+        <text x="512" y="264" class="svg-footnote">Workload caveat: 64K greedy repeat (thinking off) vs thinking-on prose.</text>
+      </svg>
+    </div>
+  </figure>
+)}
+
+{kind === 'bench' && recipe && recipe.benchKind === 'glm53-compression' && (
+  <figure class="recipe-figure">
+    <div class="recipe-figure__head">
+      <span class="recipe-figure__kicker">Benchmark Chart · Compressing 321B Below the 128 GB Wall</span>
+      <span class="recipe-figure__sub">BF16 weight size vs UD-IQ2_XXS disk footprint vs measured 98.30 GiB peak process RSS</span>
+    </div>
+    <div class="recipe-svg-wrap">
+      <svg viewBox="0 0 880 272" width="880" height="272" role="img" aria-label="GLM 5.3 Flash 321B compression funnel and elastic expert bank" class="recipe-svg">
+        <!-- Left: Compression Funnel -->
+        <text x="20" y="24" class="svg-label-bold">321B FOOTPRINT VS 121.69 GIB SPARK LIMIT</text>
+        {[
+          { lbl: 'Original BF16 (~2 B/param)', gb: 642, c: 'var(--line-strong)', txt: '~642 GB (5.3× RAM)' },
+          { lbl: 'Uniform 4-bit (~0.5 B/param)', gb: 161, c: 'var(--muted)', txt: '~161 GB (exceeds RAM)' },
+          { lbl: 'UD-IQ2_XXS GGUF (SSD)', gb: 102, c: 'var(--link)', txt: '102 GB on NVMe' },
+          { lbl: 'Magnitude Peak Process RSS', gb: 98.3, c: 'var(--accent)', txt: '98.30 GiB (Fits!)' },
+        ].map((r, i) => {
+          const y = 48 + i * 50;
+          const w = (r.gb / 680) * 320;
+          return (
+            <g>
+              <text x="20" y={y} class="svg-row-sub">{r.lbl}</text>
+              <rect x="20" y={y + 8} width={w} height="18" rx="4" fill={r.c} fill-opacity="0.88" />
+              <text x={20 + w + 8} y={y + 21} class={i === 3 ? 'svg-val-accent' : 'svg-val'}>{r.txt}</text>
+            </g>
+          );
+        })}
+        <!-- 121.69 GB reference line -->
+        <line x1={20 + (121.69 / 680) * 320} y1="36" x2={20 + (121.69 / 680) * 320} y2="246" class="svg-limit-line" />
+        <text x={24 + (121.69 / 680) * 320} y="256" class="svg-axis-accent">121.7 GiB GB10 limit</text>
+
+        <!-- Right: Elastic Bank + Passes -->
+        <line x1="490" y1="16" x2="490" y2="256" class="svg-grid" />
+        <text x="516" y="24" class="svg-label-bold">ELASTIC EXPERT BANK (288 CEILING)</text>
+        <rect x="516" y="48" width="336" height="28" rx="6" fill="var(--cream)" stroke="var(--line-strong)" />
+        <rect x="516" y="48" width={336 * (247 / 288)} height="28" rx="6" fill="var(--link)" fill-opacity="0.84" />
+        <rect x={516 + 336 * (247 / 288)} y="48" width={336 * (40 / 288)} height="28" rx="2" fill="var(--accent)" fill-opacity="0.72" />
+        <text x="652" y="66" text-anchor="middle" class="svg-bar-light">247–287 Resident Slots (86–99.6%)</text>
+        <text x="516" y="94" class="svg-footnote">Remaining cold experts stage dynamically from NVMe SSD during 64K spikes.</text>
+
+        <text x="516" y="132" class="svg-label-bold">64K COLD PASSES (64,363 INPUT TOKENS)</text>
+        {[
+          { lbl: 'Pass 1 Decode', v: '14.27 tok/s', sub: '639.6 tok/s prefill · 100.89 s TTFT' },
+          { lbl: 'Pass 2 Decode', v: '13.83 tok/s', sub: '643.5 tok/s prefill · 100.29 s TTFT' },
+          { lbl: 'Median', v: '14.05 tok/s', sub: '641.5 tok/s prefill · 100.59 s TTFT' },
+        ].map((p, i) => {
+          const y = 158 + i * 36;
+          return (
+            <g>
+              <text x="516" y={y} class="svg-row-title">{p.lbl}</text>
+              <text x="640" y={y} class={i === 0 ? 'svg-val-accent' : 'svg-val'}>{p.v}</text>
+              <text x="516" y={y + 15} class="svg-axis">{p.sub}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  </figure>
+)}

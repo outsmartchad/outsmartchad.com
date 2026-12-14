@@ -33,7 +33,7 @@ I designed this site to stay clean enough to breathe in for the next decade:
 - **[Blog](/blog)** — posts and notes, each stamped with its exact date.
 - **[About](/about)** — who I am, the projects I've shipped, and my local LLM benchmarks.
 - **[Books](/books)** — books I've read and come back to.
-- **[Arts](/arts)** — paintings, prints, and visual art I like.
+- **[Recipes](/recipes)** — reproducible single-DGX-Spark local LLM setups, architecture notes, and benchmarks.
 - **[CV](/cv)** — experience, skills, and contact.
 
 ## Keeping the border honest

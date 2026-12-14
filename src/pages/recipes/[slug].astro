@@ -1,0 +1,253 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RecipeVisuals from '@/components/RecipeVisuals.astro';
+import { RECIPES_SORTED, type Recipe } from '@/data/recipes';
+import { formatDateLong } from '@/utils/reading';
+
+export async function getStaticPaths() {
+  return RECIPES_SORTED.map((recipe, idx) => ({
+    params: { slug: recipe.slug },
+    props: {
+      recipe,
+      prevRecipe: idx < RECIPES_SORTED.length - 1 ? RECIPES_SORTED[idx + 1] : null,
+      nextRecipe: idx > 0 ? RECIPES_SORTED[idx - 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  recipe: Recipe;
+  prevRecipe: Recipe | null;
+  nextRecipe: Recipe | null;
+}
+
+const { recipe, prevRecipe, nextRecipe } = Astro.props;
+---
+
+<BaseLayout
+  title={`${recipe.title} — Recipes`}
+  description={recipe.summary}
+  ogType="article"
+  ogImage={recipe.posterImage}
+  publishedTime={recipe.date}
+  showReadingProgress={true}
+>
+  <article class="recipe-article">
+    <div class="recipe-shell">
+      <div class="recipe-breadcrumb">
+        <a href="/recipes">← All Recipes</a>
+        <span>·</span>
+        <time datetime={recipe.date}>{formatDateLong(recipe.date)}</time>
+        <span>·</span>
+        <span>{recipe.engine}</span>
+      </div>
+
+      <header class="recipe-post-head reveal">
+        <p class="kicker">
+          <span>{recipe.modelName}</span>
+          <span style="color:var(--muted);">·</span>
+          <span>{recipe.modelScale}</span>
+        </p>
+        <h1 class="display-title recipe-post-title">{recipe.title}</h1>
+        <p class="recipe-post-subtitle">{recipe.subtitle}</p>
+
+        <div class="metric-tags" style="margin-top:20px;">
+          {recipe.highlights.map((h) => (
+            <span class:list={['metric-pill', h.tone === 'accent' && 'metric-pill--accent']}>
+              {h.label}
+            </span>
+          ))}
+        </div>
+
+        <div class="recipe-head-actions">
+          <a
+            class="press-pill press-pill--solid"
+            href={recipe.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub Repo ↗
+          </a>
+          <a class="press-pill" href="#quickstart">Run on Spark</a>
+          <a class="press-pill" href="#benchmarks">Benchmarks</a>
+        </div>
+      </header>
+
+      <!-- Showcase Artwork Plate -->
+      <figure class="plate-figure reveal reveal-delay-1" style="margin:28px 0 32px;">
+        <div class="plate-frame">
+          <img
+            src={recipe.posterImage}
+            alt={recipe.posterAlt}
+            width={recipe.posterWidth}
+            height={recipe.posterHeight}
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+        <figcaption class="plate-caption">
+          <span>
+            Artwork: {recipe.artworkSourceUrl ? (
+              <a class="editorial-link" href={recipe.artworkSourceUrl} target="_blank" rel="noopener noreferrer">
+                {recipe.artworkCredit}
+              </a>
+            ) : (
+              recipe.artworkCredit
+            )}
+          </span>
+          <span>Measured on 1× NVIDIA DGX Spark (GB10 · 128 GB)</span>
+        </figcaption>
+      </figure>
+
+      <!-- Executive Spec Strip -->
+      <section class="recipe-spec-grid" aria-label="Recipe specifications">
+        <div class="recipe-spec-cell">
+          <span class="recipe-spec-cell__k">1-User Decode</span>
+          <strong class="recipe-spec-cell__v recipe-spec-cell__v--accent">{recipe.decode1uLabel}</strong>
+        </div>
+        <div class="recipe-spec-cell">
+          <span class="recipe-spec-cell__k">{recipe.multiLabel}</span>
+          <strong class="recipe-spec-cell__v">{recipe.multiValue}</strong>
+        </div>
+        <div class="recipe-spec-cell">
+          <span class="recipe-spec-cell__k">{recipe.prefillLabel}</span>
+          <strong class="recipe-spec-cell__v">{recipe.prefillValue}</strong>
+        </div>
+        <div class="recipe-spec-cell">
+          <span class="recipe-spec-cell__k">Peak Unified Memory</span>
+          <strong class="recipe-spec-cell__v">{recipe.memoryPeakLabel}</strong>
+        </div>
+        <div class="recipe-spec-cell">
+          <span class="recipe-spec-cell__k">Quantization</span>
+          <strong class="recipe-spec-cell__v">{recipe.quant}</strong>
+        </div>
+        <div class="recipe-spec-cell">
+          <span class="recipe-spec-cell__k">Speculative Decoding</span>
+          <strong class="recipe-spec-cell__v">{recipe.speculative}</strong>
+        </div>
+        <div class="recipe-spec-cell">
+          <span class="recipe-spec-cell__k">Served Context</span>
+          <strong class="recipe-spec-cell__v">{recipe.contextLimit}</strong>
+        </div>
+        <div class="recipe-spec-cell">
+          <span class="recipe-spec-cell__k">Disk Budget</span>
+          <strong class="recipe-spec-cell__v">{recipe.diskFootprint}</strong>
+        </div>
+      </section>
+
+      <!-- Technical Post Body with Embedded SVG Diagrams -->
+      <div class="recipe-prose">
+        {recipe.sections.map((section, idx) => (
+          <section class="recipe-section" id={section.id}>
+            <p class="recipe-section__kicker">{section.kicker}</p>
+            <h2 class="recipe-section__title">{section.heading}</h2>
+
+            {idx === 0 && <RecipeVisuals kind="arch" recipe={recipe} />}
+            {idx === 1 && <RecipeVisuals kind="memory" recipe={recipe} />}
+            {section.id === 'benchmarks' && <RecipeVisuals kind="bench" recipe={recipe} />}
+
+            {section.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+
+            {section.bullets && (
+              <ul class="recipe-bullets">
+                {section.bullets.map((b) => (
+                  <li>
+                    <strong>{b.label}</strong> — {b.text}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {section.table && (
+              <div class="recipe-table-wrap">
+                <p class="recipe-table-caption">{section.table.caption}</p>
+                <table class="bench-table">
+                  <thead>
+                    <tr>
+                      {section.table.headers.map((h) => (
+                        <th>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {section.table.rows.map((row) => (
+                      <tr>
+                        {row.map((cell, ci) => (
+                          <td class={ci === 0 ? '' : 'num'}>{cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {section.callout && (
+              <aside class="recipe-callout">
+                <span class="recipe-callout__label">{section.callout.label}</span>
+                <p>{section.callout.text}</p>
+              </aside>
+            )}
+          </section>
+        ))}
+
+        {/* If a recipe has 3 sections (no dedicated benchmarks id), render the benchmark visual before quickstart */}
+        {!recipe.sections.some((s) => s.id === 'benchmarks') && (
+          <section class="recipe-section" id="benchmarks">
+            <p class="recipe-section__kicker">04 / Measured Comparison</p>
+            <h2 class="recipe-section__title">Benchmark Comparison on One DGX Spark</h2>
+            <RecipeVisuals kind="bench" recipe={recipe} />
+          </section>
+        )}
+
+        <!-- Quick Start & Pinned Sources -->
+        <section class="recipe-section" id="quickstart">
+          <p class="recipe-section__kicker">Reproduce Locally</p>
+          <h2 class="recipe-section__title">Run on your DGX Spark</h2>
+          <p>
+            Every command binds strictly to loopback (<code>http://127.0.0.1:{recipe.endpointPort}/v1</code>,
+            model ID <code>{recipe.modelId}</code>) with pinned source commits and verified checkpoint revisions.
+          </p>
+
+          <pre class="recipe-code"><code>{recipe.quickstart.join('\n')}</code></pre>
+
+          <p style="margin-top:16px;">Once ready, verify the local OpenAI-compatible endpoint from a second terminal:</p>
+          <pre class="recipe-code"><code>{recipe.smokeCommand}</code></pre>
+
+          <div class="recipe-refs">
+            <span class="recipe-refs__label">Pinned Sources &amp; Papers</span>
+            <div class="recipe-refs__list">
+              {recipe.references.map((ref) => (
+                <a class="editorial-link" href={ref.href} target="_blank" rel="noopener noreferrer">
+                  {ref.label} ↗
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Prev / Next Recipe -->
+      <nav class="recipe-pager" aria-label="Adjacent recipes">
+        <div>
+          {prevRecipe && (
+            <a class="recipe-pager__link" href={`/recipes/${prevRecipe.slug}`}>
+              <span class="recipe-pager__dir">← Earlier Recipe</span>
+              <span class="recipe-pager__title">{prevRecipe.title}</span>
+            </a>
+          )}
+        </div>
+        <div style="text-align:right;">
+          {nextRecipe && (
+            <a class="recipe-pager__link" href={`/recipes/${nextRecipe.slug}`}>
+              <span class="recipe-pager__dir">Newer Recipe →</span>
+              <span class="recipe-pager__title">{nextRecipe.title}</span>
+            </a>
+          )}
+        </div>
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
