@@ -1,0 +1,378 @@
+{
+  "schema": "opendeaf.dinner-examples.v1",
+  "purpose": "Post-hoc Cantonese text probes. These are span labels, not translations, a scored benchmark or signed output. The 5th and 6th examples reuse a full training template with different times. The last six variants were added after inspecting the first seven.",
+  "role_notes": {
+    "cue": "Generic marker, no polarity or scope",
+    "time": "Time mention, no assertion of acceptance or rejection"
+  },
+  "construction_check": {
+    "train": {
+      "rows": 2160,
+      "same_dinner_template": 30,
+      "same_dinner_template_frames": 1,
+      "contains_唔係": 0,
+      "previous_time_and_time": 210,
+      "previous_time_first": 210
+    },
+    "dev": {
+      "rows": 288,
+      "same_dinner_template": 0,
+      "same_dinner_template_frames": 0,
+      "contains_唔係": 0,
+      "previous_time_and_time": 36,
+      "previous_time_first": 36
+    }
+  },
+  "head_pin_sha256": "d47c9b25a6e23d04dead55aec1c04a0fe3f6ca820dd7a829c3b5ac28b650d875",
+  "batch_parity": true,
+  "samples": [
+    {
+      "text": "今晚返屋企食飯，七點，唔係六點。",
+      "exact_normalized_match": [],
+      "spans": [
+        {
+          "role": "time",
+          "start": 0,
+          "end": 2,
+          "text": "今晚"
+        },
+        {
+          "role": "previous_time",
+          "start": 8,
+          "end": 10,
+          "text": "七點"
+        },
+        {
+          "role": "cue",
+          "start": 11,
+          "end": 13,
+          "text": "唔係"
+        },
+        {
+          "role": "time",
+          "start": 13,
+          "end": 15,
+          "text": "六點"
+        }
+      ]
+    },
+    {
+      "text": "今晚返屋企食飯，六點，唔係七點。",
+      "exact_normalized_match": [],
+      "spans": [
+        {
+          "role": "time",
+          "start": 0,
+          "end": 2,
+          "text": "今晚"
+        },
+        {
+          "role": "previous_time",
+          "start": 8,
+          "end": 10,
+          "text": "六點"
+        },
+        {
+          "role": "cue",
+          "start": 11,
+          "end": 13,
+          "text": "唔係"
+        },
+        {
+          "role": "time",
+          "start": 13,
+          "end": 15,
+          "text": "七點"
+        }
+      ]
+    },
+    {
+      "text": "今晚返屋企食飯七點唔係六點",
+      "exact_normalized_match": [],
+      "spans": [
+        {
+          "role": "time",
+          "start": 0,
+          "end": 2,
+          "text": "今晚"
+        },
+        {
+          "role": "time",
+          "start": 7,
+          "end": 9,
+          "text": "七點"
+        },
+        {
+          "role": "time",
+          "start": 11,
+          "end": 13,
+          "text": "六點"
+        }
+      ]
+    },
+    {
+      "text": "今晚返屋企食飯六點唔係七點",
+      "exact_normalized_match": [],
+      "spans": [
+        {
+          "role": "time",
+          "start": 0,
+          "end": 2,
+          "text": "今晚"
+        },
+        {
+          "role": "previous_time",
+          "start": 7,
+          "end": 8,
+          "text": "六"
+        },
+        {
+          "role": "time",
+          "start": 8,
+          "end": 9,
+          "text": "點"
+        },
+        {
+          "role": "time",
+          "start": 11,
+          "end": 13,
+          "text": "七點"
+        }
+      ]
+    },
+    {
+      "text": "食飯時間由六點改到七點呀。",
+      "exact_normalized_match": [],
+      "spans": [
+        {
+          "role": "previous_time",
+          "start": 5,
+          "end": 7,
+          "text": "六點"
+        },
+        {
+          "role": "action",
+          "start": 7,
+          "end": 9,
+          "text": "改到"
+        },
+        {
+          "role": "time",
+          "start": 9,
+          "end": 11,
+          "text": "七點"
+        }
+      ]
+    },
+    {
+      "text": "食飯時間由七點改到六點呀。",
+      "exact_normalized_match": [],
+      "spans": [
+        {
+          "role": "previous_time",
+          "start": 5,
+          "end": 7,
+          "text": "七點"
+        },
+        {
+          "role": "action",
+          "start": 7,
+          "end": 9,
+          "text": "改到"
+        },
+        {
+          "role": "time",
+          "start": 9,
+          "end": 11,
+          "text": "六點"
+        }
+      ]
+    },
+    {
+      "text": "今晚幾點返嚟食飯？",
+      "exact_normalized_match": [],
+      "spans": [
+        {
+          "role": "time",
+          "start": 0,
+          "end": 2,
+          "text": "今晚"
+        },
+        {
+          "role": "time",
+          "start": 3,
+          "end": 4,
+          "text": "點"
+        }
+      ]
+    },
+    {
+      "text": "食飯時間由六點改到七點。",
+      "exact_normalized_match": [],
+      "spans": [
+        {
+          "role": "previous_time",
+          "start": 5,
+          "end": 7,
+          "text": "六點"
+        },
+        {
+          "role": "action",
+          "start": 7,
+          "end": 9,
+          "text": "改到"
+        },
+        {
+          "role": "time",
+          "start": 9,
+          "end": 11,
+          "text": "七點"
+        }
+      ]
+    },
+    {
+      "text": "食飯時間由七點改到六點。",
+      "exact_normalized_match": [],
+      "spans": [
+        {
+          "role": "previous_time",
+          "start": 5,
+          "end": 7,
+          "text": "七點"
+        },
+        {
+          "role": "action",
+          "start": 7,
+          "end": 9,
+          "text": "改到"
+        },
+        {
+          "role": "time",
+          "start": 9,
+          "end": 11,
+          "text": "六點"
+        }
+      ]
+    },
+    {
+      "text": "晚飯由六點改到七點。",
+      "exact_normalized_match": [],
+      "spans": [
+        {
+          "role": "item",
+          "start": 1,
+          "end": 2,
+          "text": "飯"
+        },
+        {
+          "role": "previous_time",
+          "start": 3,
+          "end": 5,
+          "text": "六點"
+        },
+        {
+          "role": "action",
+          "start": 5,
+          "end": 7,
+          "text": "改到"
+        },
+        {
+          "role": "time",
+          "start": 7,
+          "end": 9,
+          "text": "七點"
+        }
+      ]
+    },
+    {
+      "text": "晚飯由七點改到六點。",
+      "exact_normalized_match": [],
+      "spans": [
+        {
+          "role": "item",
+          "start": 1,
+          "end": 2,
+          "text": "飯"
+        },
+        {
+          "role": "previous_time",
+          "start": 3,
+          "end": 5,
+          "text": "七點"
+        },
+        {
+          "role": "action",
+          "start": 5,
+          "end": 7,
+          "text": "改到"
+        },
+        {
+          "role": "time",
+          "start": 7,
+          "end": 9,
+          "text": "六點"
+        }
+      ]
+    },
+    {
+      "text": "今晚返屋企食飯，唔係六點，係七點。",
+      "exact_normalized_match": [],
+      "spans": [
+        {
+          "role": "time",
+          "start": 0,
+          "end": 2,
+          "text": "今晚"
+        },
+        {
+          "role": "cue",
+          "start": 8,
+          "end": 10,
+          "text": "唔係"
+        },
+        {
+          "role": "previous_time",
+          "start": 10,
+          "end": 12,
+          "text": "六點"
+        },
+        {
+          "role": "time",
+          "start": 14,
+          "end": 16,
+          "text": "七點"
+        }
+      ]
+    },
+    {
+      "text": "今晚返屋企食飯，唔係七點，係六點。",
+      "exact_normalized_match": [],
+      "spans": [
+        {
+          "role": "time",
+          "start": 0,
+          "end": 2,
+          "text": "今晚"
+        },
+        {
+          "role": "cue",
+          "start": 9,
+          "end": 10,
+          "text": "係"
+        },
+        {
+          "role": "previous_time",
+          "start": 10,
+          "end": 12,
+          "text": "七點"
+        },
+        {
+          "role": "time",
+          "start": 14,
+          "end": 16,
+          "text": "六點"
+        }
+      ]
+    }
+  ]
+}

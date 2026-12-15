@@ -7,16 +7,17 @@ export interface HeadingItem {
 
 interface Props {
   headings: HeadingItem[];
+  label?: string;
 }
 
-const { headings } = Astro.props;
+const { headings, label = 'Contents' } = Astro.props;
 const visible = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
 {visible.length >= 2 && (
   <>
-    <aside class="toc-sidebar no-print" aria-label="Table of contents">
-      <p class="toc-sidebar__label">Contents</p>
+    <aside class="toc-sidebar no-print" aria-label={label}>
+      <p class="toc-sidebar__label">{label}</p>
       <ul>
         {visible.map((h) => (
           <li class={`depth-${h.depth}`}>
@@ -29,7 +30,7 @@ const visible = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
     </aside>
 
     <details class="toc-collapsed no-print">
-      <summary>Contents ({visible.length})</summary>
+      <summary>{label} ({visible.length})</summary>
       <ul>
         {visible.map((h) => (
           <li class={`depth-${h.depth}`}>

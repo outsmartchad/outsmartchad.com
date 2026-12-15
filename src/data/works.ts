@@ -1,3 +1,5 @@
+import { chinesePath, studyPath } from '@/utils/opendeaf';
+
 export type WorkChapter = 'Sign Language' | 'Local AI' | 'Consumer Apps' | 'Onchain';
 
 export interface WorkHighlight {
@@ -51,15 +53,18 @@ export const WORKS: WorkItem[] = [
     status: 'In Progress',
     featured: true,
     summary:
-      'A real-time 3D sign language platform starting with Cantonese and Hong Kong Sign Language, powered by OpenSign — an open-weights sign language model built to scale across all languages.',
-    metric: 'OpenSign · Open-weight model',
+      'An independent research prototype for Cantonese and Hong Kong Sign Language. I’m testing how a 3D avatar reproduces handshape and facial expression, and where a Cantonese model loses the meaning of a sentence.',
+    metric: 'OpenSign · Research prototype',
     highlights: [
-      { label: 'Open-Weight', tone: 'accent' },
-      { label: 'All Languages', tone: 'accent' },
+      { label: '3D avatar', tone: 'accent' },
+      { label: 'Cantonese', tone: 'accent' },
       { label: 'HKSL', tone: 'neutral' },
-      { label: 'Real-Time 3D', tone: 'neutral' },
     ],
-    stack: ['OpenSign', '3D Sign Language', 'HKSL'],
+    stack: ['OpenSign', 'MotionVAE', 'mmBERT'],
+    href: studyPath,
+    hrefLabel: 'Research log',
+    secondaryHref: chinesePath,
+    secondaryLabel: '繁體中文',
   },
   {
     id: '321goshoot',

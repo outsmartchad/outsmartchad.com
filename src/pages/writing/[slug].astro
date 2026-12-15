@@ -2,6 +2,9 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
+import OpenDeafHead from '@/components/OpenDeafHead.astro';
+import OpenDeafTools from '@/components/OpenDeafTools.astro';
+import { studyPath, studyImage } from '@/utils/opendeaf';
 import { estimateReadingMinutes, formatDateLong, slugifyTag } from '@/utils/reading';
 
 export async function getStaticPaths() {
@@ -22,6 +25,7 @@ export async function getStaticPaths() {
 const { post, newerPost, olderPost } = Astro.props;
 const { Content, headings } = await render(post);
 const mins = estimateReadingMinutes(post.body ?? '');
+const isOpenDeaf = `/writing/${post.id}/` === studyPath;
 ---
 
 <BaseLayout
@@ -30,9 +34,11 @@ const mins = estimateReadingMinutes(post.body ?? '');
   ogType="article"
   publishedTime={post.data.date}
   showReadingProgress={true}
+  ogImage={isOpenDeaf ? studyImage : undefined}
 >
-  <article class="reading-shell article-wrap">
-    <a class="article-back no-print" href="/blog">← Back to Blog</a>
+  <Fragment slot="head">{isOpenDeaf && <OpenDeafHead />}</Fragment>
+  <article class:list={['reading-shell article-wrap', { 'od': isOpenDeaf }]}>
+    {isOpenDeaf ? <OpenDeafTools /> : <a class="article-back no-print" href="/blog">← Back to Blog</a>}
 
     <header class="article-header reveal">
       <h1 class="display-title article-title">{post.data.title}</h1>

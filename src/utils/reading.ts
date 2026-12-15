@@ -41,6 +41,8 @@ export function estimateReadingMinutes(markdown: string): number {
   const cleaned = markdown
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`[^`]*`/g, ' ')
+    .replace(/<[^>\n]+>/g, ' ')
+    .replace(/\]\([^)]*\)/g, ']')
     .replace(/[#>*_\-\[\]()]/g, ' ');
   const latinWords = (cleaned.match(/[A-Za-z0-9']+/g) ?? []).length;
   const cjkChars = (cleaned.match(/[\u4e00-\u9fff]/g) ?? []).length;

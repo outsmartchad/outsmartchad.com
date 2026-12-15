@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { chinesePath, studyPath } from '@/utils/opendeaf';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { estimateReadingMinutes, formatDateShort, parseExactDate, slugifyTag } from '@/utils/reading';
 
@@ -62,6 +63,9 @@ const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
                 </a>
                 <p class="archive-item__summary">{post.data.summary}</p>
                 <div class="tag-row">
+                  {`/writing/${post.id}/` === studyPath && (
+                    <a class="tag-chip" href={chinesePath} lang="zh-HK" hreflang="zh-HK">閱讀繁體中文版 →</a>
+                  )}
                   <span class="tag-chip" style="color:var(--copper);">#{post.data.category}</span>
                   <span class="tag-chip">{mins} min read</span>
                   {post.data.tags.map((tag) => (

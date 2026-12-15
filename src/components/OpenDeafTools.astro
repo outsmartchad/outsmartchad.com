@@ -1,0 +1,148 @@
+---
+import { studyPath, chinesePath } from '@/utils/opendeaf';
+
+interface Props { chinese?: boolean }
+const { chinese = false } = Astro.props;
+---
+<div class="od-links no-print">
+  <a class="article-back" href="/blog/">{chinese ? '← 所有文章' : '← Back to Blog'}</a>
+  <nav aria-label={chinese ? '文章語言' : 'Article language'}>
+    <a lang="en" hreflang="en" href={studyPath} aria-current={!chinese ? 'page' : undefined}>English</a>
+    <a lang="zh-HK" hreflang="zh-HK" href={chinesePath} aria-current={chinese ? 'page' : undefined}>繁體中文</a>
+  </nav>
+</div>
+
+<dialog id="od-viewer" class="no-print" aria-label={chinese ? '全部圖片，包括附錄' : 'All images, including the appendix'} aria-describedby="od-title">
+  <div class="od-slides">
+    <div class="od-bar">
+      <span id="od-step"></span>
+      <a id="od-image-link" target="_blank" rel="noopener">{chinese ? '原尺寸 ↗' : 'Full size ↗'}</a>
+      <form method="dialog"><button autofocus>{chinese ? '關閉' : 'Close'} ×</button></form>
+    </div>
+    <div class="od-stage">
+      <img id="od-image" alt="" />
+    </div>
+    <div class="od-bar">
+      <button id="od-prev" type="button" aria-label={chinese ? '上一張' : 'Previous image'}>←</button>
+      <p id="od-title" aria-live="polite" aria-atomic="true"></p>
+      <button id="od-next" type="button" aria-label={chinese ? '下一張' : 'Next image'}>→</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const gallery = document.querySelector<HTMLDialogElement>('#od-viewer');
+  if (gallery && typeof gallery.showModal === 'function') {
+    const step = gallery.querySelector<HTMLElement>('#od-step')!;
+    const image = gallery.querySelector<HTMLImageElement>('#od-image')!;
+    const source = gallery.querySelector<HTMLAnchorElement>('#od-image-link')!;
+    const description = gallery.querySelector<HTMLElement>('#od-title')!;
+    const shots = Array.from(document.querySelectorAll<HTMLAnchorElement>('.od a.od-photo'));
+    let current = 0;
+    function select(index: number) {
+      current = (index + shots.length) % shots.length;
+      const shot = shots[current];
+      const preview = shot.querySelector('img')!;
+      description.textContent = preview.alt;
+      image.src = shot.href;
+      source.href = shot.href;
+      step.textContent = (current + 1) + ' / ' + shots.length;
+    }
+    shots.forEach((link, index) => {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+        event.preventDefault();
+        select(index);
+        gallery.showModal();
+      });
+    });
+    gallery.querySelector('#od-prev')!.addEventListener('click', () => select(current - 1));
+    gallery.querySelector('#od-next')!.addEventListener('click', () => select(current + 1));
+    gallery.addEventListener('keydown', event => {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        select(current + (event.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+    gallery.addEventListener('click', event => {
+      if (event.target === gallery) gallery.close();
+    });
+    gallery.addEventListener('close', () => image.removeAttribute('src'));
+  }
+
+  // With scripting off every plate remains visible and links directly to the large image.
+  const views = new Map<string, () => void>();
+  document.querySelectorAll<HTMLElement>('[data-od-compare]').forEach(group => {
+    const controls = group.querySelector<HTMLElement>('[data-od-choices]')!;
+    const buttons = Array.from(controls.querySelectorAll('button'));
+    const panels = Array.from(group.querySelectorAll<HTMLElement>('[data-od-view]'));
+    function select(part: string) {
+      panels.forEach(panel => { panel.hidden = panel.dataset.odView !== part; });
+      buttons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.value === part)));
+    }
+    if (buttons.length && buttons.length === panels.length) {
+      buttons.forEach(btn => {
+        const id = btn.getAttribute('aria-controls')!;
+        views.set(id, () => select(btn.value));
+        btn.addEventListener('click', () => {
+          select(btn.value);
+          if (views.has(location.hash.slice(1))) history.replaceState(history.state, '', '#' + id);
+        });
+      });
+      select(buttons[0].value);
+      controls.hidden = false;
+    }
+  });
+
+  function revealFragment() {
+    const fragment = location.hash.slice(1);
+    if (!fragment) return;
+    const target = document.getElementById(fragment);
+    if (!target) return;
+    const show = views.get(fragment);
+    let opened = false;
+    for (let el = target.parentElement; el; el = el.parentElement) {
+      if (el instanceof HTMLDetailsElement && !el.open) {
+        el.open = true;
+        opened = true;
+      }
+    }
+    if (show) show();
+    if (opened || show) (show ? target.closest('[data-od-compare]')! : target).scrollIntoView({ block: 'start' });
+  }
+  revealFragment();
+  window.addEventListener('hashchange', revealFragment);
+
+  // The statically drawn points are the values in millimetres, before the SVG axis flip.
+  const trace = document.querySelector<HTMLElement>('#hand-trace');
+  if (trace) {
+    const slider = trace.querySelector<HTMLInputElement>('#od-frame')!;
+    const cursor = trace.querySelector('line')!;
+    const position = trace.querySelector<HTMLElement>('[data-frame-now]')!;
+    const isChinese = document.documentElement.lang.startsWith('zh');
+    const curves = Array.from(trace.querySelectorAll<SVGPolylineElement>('polyline[data-hand]'));
+    // Read the decimal source instead of SVGPoint's single-precision coordinates.
+    const values = curves.map(curve => curve.getAttribute('points')!.trim().split(/\s+/)
+      .map(point => Number(point.split(',')[1])));
+    const millimetres = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function measure() {
+      const frame = slider.valueAsNumber;
+      position.textContent = String(frame);
+      cursor.setAttribute('x1', String(frame));
+      cursor.setAttribute('x2', String(frame));
+      const labels = curves.map((curve, index) => {
+        const value = trace!.querySelector<HTMLElement>(`[data-value="${curve.dataset.hand}"]`)!;
+        value.textContent = millimetres.format(values[index][frame]);
+        return value.parentElement!.textContent;
+      });
+      const current = isChinese ? `第 ${frame} 幀` : `Frame ${frame}`;
+      slider.setAttribute('aria-valuetext', [current, ...labels].join(isChinese ? '，' : ', '));
+    }
+    if (values.length === 2 && values.every(row => row.length === 61 && row.every(Number.isFinite))) {
+      slider.addEventListener('input', measure);
+      measure();
+      trace.querySelector<HTMLElement>('.od-scrub')!.hidden = false;
+    }
+  }
+</script>
