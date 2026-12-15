@@ -41,7 +41,7 @@ export const CV = {
     {
       role: 'Creator & Open-Source Maintainer',
       org: 'solana-dex-cli',
-      period: '2024 — 2026',
+      period: 'May 2024 – Mar 2026',
       summary:
         'Built an open-source Solana trading CLI and Node.js library (584+ GitHub stars) covering 18 exchanges, live market streams, and automated liquidity management.',
       href: 'https://github.com/outsmartchad/solana-dex-cli',
@@ -49,12 +49,20 @@ export const CV = {
   ] as CvEntry[],
   selectedProjects: [
     {
+      role: '321GoShoot Open 3D',
+      org: 'Open-source models and developer tools',
+      period: 'Dec 2026',
+      summary:
+        'Published 783 downloadable Beyblade X part models and built a Model Context Protocol (MCP) server so AI agents can find compatible parts and assemble them into a single model.',
+      href: 'https://321goshoot.app/3d/',
+    },
+    {
       role: 'DGX Spark Local AI Benchmarks',
-      org: '16 Reproducible Open-Source Repos',
+      org: '17 Open-Source Repositories',
       period: 'Nov 2026',
       summary:
-        'Published 16 reproducible setups and benchmarks for running large open-weight AI models locally on a single 128 GB NVIDIA DGX Spark — from 100+ tok/s fast models to 300B+ parameter models on one machine.',
-      href: 'https://github.com/outsmartchad',
+        'Published 17 reproducible setups for testing large language models on a 128 GB NVIDIA DGX Spark. Compared throughput, latency and memory use across engines including vLLM and SGLang.',
+      href: 'https://outsmartchad.com/recipes/',
     },
     {
       role: 'Zodiac Liquidity — Solana Privacy Hackathon 2026',
@@ -67,10 +75,10 @@ export const CV = {
     {
       role: 'Open-Source Protocol Contribution',
       org: 'MeteoraAg / damm-v2-sdk',
-      period: '2026',
+      period: 'Nov 2025',
       summary:
         'Contributed upstream token safety checks for pool creation in Meteora’s liquidity SDK.',
-      href: 'https://github.com/MeteoraAg/damm-v2-sdk',
+      href: 'https://github.com/MeteoraAg/damm-v2-sdk/pull/83',
     },
   ] as CvEntry[],
   skills: [

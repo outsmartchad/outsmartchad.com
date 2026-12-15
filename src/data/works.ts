@@ -94,13 +94,13 @@ export const WORKS: WorkItem[] = [
     status: 'Open Source',
     featured: true,
     summary:
-      'Sixteen reproducible guides and benchmarks for running large open-weight AI models locally on a single 128 GB NVIDIA DGX Spark — from fast everyday models to 300B+ parameter models on one desk.',
-    metric: 'Up to 101.7 tok/s · 16 repos',
+      'Seventeen reproducible guides and benchmarks for running large open-weight AI models locally on a single 128 GB NVIDIA DGX Spark — from fast everyday models to 300B+ parameter models on one desk.',
+    metric: 'Up to 101.7 tok/s · 17 repos',
     highlights: [
       { label: 'Open-Weight LLMs', tone: 'accent' },
       { label: '101.7 tok/s', tone: 'accent' },
       { label: '300B+ Models', tone: 'neutral' },
-      { label: '16 Repos', tone: 'neutral' },
+      { label: '17 Repos', tone: 'neutral' },
       { label: '128 GB DGX Spark', tone: 'neutral' },
     ],
     stack: ['DGX Spark', 'Local AI'],
@@ -164,7 +164,7 @@ export const WORKS: WorkItem[] = [
   {
     id: 'meteora-contribution',
     name: 'MeteoraAg / damm-v2-sdk',
-    date: '2026-01',
+    date: '2025-11',
     chapter: 'Onchain',
     status: 'Contribution',
     summary:
@@ -175,7 +175,7 @@ export const WORKS: WorkItem[] = [
       { label: 'Open Source', tone: 'neutral' },
     ],
     stack: ['TypeScript', 'Solana'],
-    href: 'https://github.com/MeteoraAg/damm-v2-sdk',
+    href: 'https://github.com/MeteoraAg/damm-v2-sdk/pull/83',
     hrefLabel: 'GitHub',
   },
 ];
