@@ -1,13 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
+import { publishedWriting } from '@/utils/writing';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE } from '@/config/site';
 import { chinesePath, studyPath } from '@/utils/opendeaf';
 import { estimateReadingMinutes, formatDateMedium } from '@/utils/reading';
 
-const allPosts = (await getCollection('writing', ({ data }) => !data.draft)).sort((a, b) =>
-  b.data.date.localeCompare(a.data.date)
-);
+const allPosts = await publishedWriting(true);
 ---
 
 <BaseLayout description={SITE.tagline}>

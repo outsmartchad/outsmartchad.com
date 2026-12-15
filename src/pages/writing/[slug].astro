@@ -1,16 +1,16 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { publishedWriting } from '@/utils/writing';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import OpenDeafHead from '@/components/OpenDeafHead.astro';
+import OpenDeafClips from '@/components/OpenDeafClips.astro';
 import OpenDeafTools from '@/components/OpenDeafTools.astro';
 import { studyPath, studyImage } from '@/utils/opendeaf';
 import { estimateReadingMinutes, formatDateLong, slugifyTag } from '@/utils/reading';
 
 export async function getStaticPaths() {
-  const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort((a, b) =>
-    b.data.date.localeCompare(a.data.date)
-  );
+  const posts = await publishedWriting();
 
   return posts.map((post, index) => ({
     params: { slug: post.id },
@@ -55,11 +55,11 @@ const isOpenDeaf = `/writing/${post.id}/` === studyPath;
         <span class="article-meta__sep">·</span>
         <span>{mins} min read</span>
         <span class="article-meta__sep">·</span>
-        <span>#{post.data.category}</span>
+        <span>{isOpenDeaf ? 'Cantonese → HKSL' : '#' + post.data.category}</span>
       </div>
     </header>
 
-    <TableOfContents headings={headings} />
+    {isOpenDeaf ? <OpenDeafClips /> : <TableOfContents headings={headings} />}
 
     {post.data.epigraph && (
       <blockquote class="article-epigraph">
@@ -68,7 +68,7 @@ const isOpenDeaf = `/writing/${post.id}/` === studyPath;
       </blockquote>
     )}
 
-    <div class="prose">
+    <div class="prose" id={isOpenDeaf ? 'ledger' : undefined}>
       <Content />
     </div>
 

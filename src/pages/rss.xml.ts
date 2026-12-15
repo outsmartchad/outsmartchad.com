@@ -1,13 +1,11 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { getCollection } from 'astro:content';
+import { publishedWriting } from '@/utils/writing';
 import { SITE } from '@/config/site';
 import { toRssDate } from '@/utils/reading';
 
 export async function GET(context: APIContext) {
-  const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort((a, b) =>
-    b.data.date.localeCompare(a.data.date)
-  );
+  const posts = await publishedWriting();
 
   return rss({
     title: `${SITE.title} (${SITE.handle})`,

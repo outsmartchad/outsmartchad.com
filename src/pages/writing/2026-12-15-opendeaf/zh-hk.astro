@@ -1,9 +1,9 @@
 ---
-import { Content, frontmatter, getHeadings, rawContent } from '@/articles/opendeaf.zh-hk.md';
+import { Content, frontmatter, rawContent } from '@/articles/opendeaf.zh-hk.md';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import OpenDeafHead from '@/components/OpenDeafHead.astro';
 import OpenDeafTools from '@/components/OpenDeafTools.astro';
-import TableOfContents from '@/components/TableOfContents.astro';
+import OpenDeafClips from '@/components/OpenDeafClips.astro';
 import { studyImage, studyPath } from '@/utils/opendeaf';
 import { estimateReadingMinutes } from '@/utils/reading';
 ---
@@ -21,17 +21,16 @@ import { estimateReadingMinutes } from '@/utils/reading';
     <OpenDeafTools chinese />
     <header class="article-header reveal">
       <h1 class="display-title article-title">{frontmatter.title}</h1>
-      <p class="article-subtitle">{frontmatter.subtitle}</p>
       <div class="article-meta">
         <time datetime={frontmatter.date}>2026 年 12 月 15 日</time>
         <span class="article-meta__sep">·</span>
         <span>約 {estimateReadingMinutes(rawContent())} 分鐘</span>
         <span class="article-meta__sep">·</span>
-        <span>香港手語研究</span>
+        <span>粵語 → 香港手語</span>
       </div>
     </header>
-    <TableOfContents label="目錄" headings={getHeadings()} />
-    <div class="prose"><Content /></div>
+    <OpenDeafClips chinese />
+    <div class="prose" id="ledger"><Content /></div>
     <footer class="article-footer no-print">
       <nav aria-label="其他文章" class="od-footer">
         <a href="/blog/">← 所有文章</a>

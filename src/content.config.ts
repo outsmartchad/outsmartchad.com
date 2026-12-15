@@ -18,6 +18,7 @@ const writing = defineCollection({
     epigraphSource: z.string().optional(),
     plateCaption: z.string().optional(),
     featured: z.boolean().default(false),
+    pinned: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
 });

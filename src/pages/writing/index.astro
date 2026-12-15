@@ -1,23 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
+import { writingArchive } from '@/utils/writing';
 import { chinesePath, studyPath } from '@/utils/opendeaf';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { estimateReadingMinutes, formatDateShort, parseExactDate, slugifyTag } from '@/utils/reading';
+import { estimateReadingMinutes, formatDateMedium, formatDateShort, slugifyTag } from '@/utils/reading';
 
-const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort((a, b) =>
-  b.data.date.localeCompare(a.data.date)
-);
-
-const categories = Array.from(new Set(posts.map((p) => p.data.category)));
-
-const byYear = new Map<number, typeof posts>();
-for (const post of posts) {
-  const { year } = parseExactDate(post.data.date);
-  const list = byYear.get(year) ?? [];
-  list.push(post);
-  byYear.set(year, list);
-}
-const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
+const { groups, categories, total } = await writingArchive();
 ---
 
 <BaseLayout
@@ -34,7 +21,7 @@ const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
 
     <div class="filter-bar" role="toolbar" aria-label="Filter essays by category">
       <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">
-        All ({posts.length})
+        All ({total})
       </button>
       {categories.map((cat) => (
         <button type="button" class="filter-btn" data-filter={cat} aria-pressed="false">
@@ -43,19 +30,19 @@ const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
       ))}
     </div>
 
-    {years.map(([year, yearPosts]) => (
-      <section class="archive-group" data-year-group={year}>
+    {groups.map(([label, entries]) => (
+      <section class="archive-group" data-year-group={label}>
         <h2 class="archive-year">
-          <span>{year}</span>
-          <span class="archive-year__count">{yearPosts.length} {yearPosts.length === 1 ? 'post' : 'posts'}</span>
+          <span>{label}</span>
+          <span class="archive-year__count">{entries.length} {entries.length === 1 ? 'post' : 'posts'}</span>
         </h2>
 
-        {yearPosts.map((post) => {
+        {entries.map((post) => {
           const mins = estimateReadingMinutes(post.body ?? '');
           return (
             <article class="archive-item" data-category={post.data.category}>
               <time class="archive-item__date" datetime={post.data.date}>
-                {formatDateShort(post.data.date)}
+                {post.data.pinned ? formatDateMedium(post.data.date) : formatDateShort(post.data.date)}
               </time>
               <div>
                 <a class="archive-item__title" href={`/writing/${post.id}`}>

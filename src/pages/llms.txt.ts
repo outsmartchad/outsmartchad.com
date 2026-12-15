@@ -1,12 +1,10 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
+import { publishedWriting } from '@/utils/writing';
 import { SITE } from '@/config/site';
 import { WORKS } from '@/data/works';
 
 export const GET: APIRoute = async () => {
-  const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort((a, b) =>
-    b.data.date.localeCompare(a.data.date)
-  );
+  const posts = await publishedWriting();
 
   const lines: string[] = [
     `# ${SITE.title} (${SITE.handle})`,

@@ -1,0 +1,180 @@
+---
+interface Props { chinese?: boolean }
+const { chinese = false } = Astro.props;
+const clips = [
+  { name: 'home', text: '屋企食飯', tab: '屋企食飯', en: 'Eating at home', short: 'Home' },
+  { name: 'pudding', text: '我想食豆腐花', tab: '豆腐花', en: 'I want some tofu pudding', short: 'Tofu pudding' },
+  { name: 'sushi', text: '我們星期日夜晚去食壽司', tab: '食壽司', en: 'We’re going for sushi on Sunday night', short: 'Sushi' },
+];
+const folder = '/videos/opendeaf';
+---
+<figure class="spark" id="demos" aria-label={chinese ? 'DGX Spark 本機推理影片' : 'Local inference on DGX Spark'}>
+  <div class="picker" role="group" aria-label={chinese ? '選擇片段' : 'Choose a clip'}>
+    {clips.map(({ name, tab, short }, index) => (
+      <button type="button" aria-controls={`clip-${name}`} aria-pressed={index === 0}>{chinese ? tab : short}</button>
+    ))}
+  </div>
+  <div class="films">
+    {clips.map(({ name, text, en }, index) => {
+      const label = chinese ? text : en;
+      const src = `${folder}/${name}.mp4`;
+      return (
+        <div class:list={['film', { active: index === 0 }]} id={`clip-${name}`}>
+          <video
+            controls playsinline muted preload="none" width="528" height="624"
+            poster={`${folder}/${name}.jpg`} src={src} aria-label={label}
+          >
+            <a href={src}>{label}</a>
+          </video>
+          <div class="transport">
+            <button type="button" class="play" data-play={chinese ? '播放' : 'Play'} data-pause={chinese ? '暫停' : 'Pause'}
+              data-replay={chinese ? '重播' : 'Replay'} data-label={label}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="start" fill="currentColor" d="M6 3v18l15-9z" />
+                <path class="pause" fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z" />
+                <path class="replay" d="M4 10a8.5 8.5 0 1 1 .8 7M4 4v6h6"/>
+              </svg>
+            </button>
+            <input aria-label={`${chinese ? '播放位置' : 'Seek'} · ${label}`} type="range" min="0" max="1" value="0" step="0.01" disabled />
+            <button type="button" class="speed" aria-label={`${chinese ? '半速播放' : 'Half speed'} · ${label}`} aria-pressed="false">1×</button>
+            <a class="expand" href={src} target="_blank" rel="noopener" aria-label={`${chinese ? '開啟原片' : 'Open full-size clip'} · ${label}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+            </a>
+          </div>
+          {!chinese && <p>{en}</p>}
+        </div>
+      );
+    })}
+  </div>
+  <figcaption id="what-is-running">
+    {chinese
+      ? '三段動作都在 NVIDIA DGX Spark 本機生成。片底是輸入的粵語。遮住字幕後，香港手語使用者能看懂多少，還未測過。'
+      : 'I ran these three Cantonese prompts locally on an NVIDIA DGX Spark. The videos show the input text. We haven’t yet tested what Deaf Hong Kong Sign Language users understand with the captions hidden.'}
+  </figcaption>
+</figure>
+
+<script>
+  function setupClips(root: HTMLElement) {
+    const films = Array.from(root.querySelectorAll<HTMLElement>('.film'));
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('.picker button'));
+    const players = films.map(film => film.querySelector('video')!);
+    const mobile = matchMedia('(max-width: 640px)');
+    let selected = 0;
+    let started = false;
+
+    function choose(index: number) {
+      selected = index;
+      films.forEach((film, i) => {
+        film.classList.toggle('active', i === index);
+        tabs[i].setAttribute('aria-pressed', String(i === index));
+        if (i !== index) players[i].pause();
+      });
+    }
+    function play(index: number) {
+      started = true;
+      choose(index);
+      const video = players[index];
+      video.muted = true;
+      // A browser may decline silent playback. The play button stays available.
+      video.play().catch(() => {});
+    }
+
+    films.forEach((film, i) => {
+      const player = players[i];
+      const button = film.querySelector<HTMLButtonElement>('.play')!;
+      const speed = film.querySelector<HTMLButtonElement>('.speed')!;
+      const scrub = film.querySelector<HTMLInputElement>('input')!;
+      const props = button.dataset;
+      const update = () => {
+        const state = player.ended ? 'replay' : player.paused ? 'play' : 'pause';
+        button.dataset.state = state;
+        button.setAttribute('aria-label', props[state] + ' · ' + props.label);
+      };
+      const sync = () => {
+        scrub.disabled = !Number.isFinite(player.duration) || player.duration <= 0;
+        if (scrub.disabled) return;
+        scrub.max = String(player.duration);
+        scrub.value = String(player.currentTime);
+        scrub.setAttribute('aria-valuetext', player.currentTime.toFixed(1) + ' / ' + player.duration.toFixed(1) + ' s');
+      };
+      const toggle = () => player.paused ? play(i) : player.pause();
+      player.controls = false;
+      player.addEventListener('click', toggle);
+      button.addEventListener('click', toggle);
+      tabs[i].addEventListener('click', () => play(i));
+      player.addEventListener('play', () => {
+        // A queued play event can arrive after the reader switched to another clip.
+        if (!player.paused && i !== selected) choose(i);
+        update();
+      });
+      film.querySelector('.expand')!.addEventListener('click', () => player.pause());
+      for (const event of ['pause', 'ended']) player.addEventListener(event, update);
+      for (const event of ['loadedmetadata', 'durationchange', 'timeupdate', 'seeked']) player.addEventListener(event, sync);
+      speed.addEventListener('click', () => {
+        const slow = player.playbackRate !== 0.5;
+        player.defaultPlaybackRate = player.playbackRate = slow ? 0.5 : 1;
+        speed.textContent = slow ? '0.5×' : '1×';
+        speed.setAttribute('aria-pressed', String(slow));
+      });
+      scrub.addEventListener('input', () => {
+        started = true;
+        choose(i);
+        player.currentTime = scrub.valueAsNumber;
+      });
+      update();
+      sync();
+      player.preload = 'metadata';
+    });
+
+    root.classList.add('ready');
+    mobile.addEventListener('change', () => choose(selected));
+    if ('IntersectionObserver' in window) {
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const network = navigator as Navigator & { connection?: { saveData?: boolean } };
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) players.forEach(v => v.pause());
+        if (entry.intersectionRatio >= 0.6 && !started && !location.hash && !document.hidden
+          && !reducedMotion.matches && !network.connection?.saveData) play(0);
+      }, { threshold: [0, 0.6] });
+      observer.observe(root);
+    }
+  }
+  const demos = document.getElementById('demos');
+  if (demos) setupClips(demos);
+</script>
+
+<style>
+  .spark { margin: 0 0 1.6rem; }
+  .films { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .film video { display: block; width: 100%; height: auto; aspect-ratio: 11 / 13; border-radius: 7px; background: var(--foam); outline: 1px solid var(--line); outline-offset: -1px; }
+  .film video, button, input { cursor: pointer; }
+  .film p { font: 540 .9rem/1.4 var(--sans); margin: 1px 0 0; color:var(--ink); text-wrap: balance; }
+  .spark figcaption { margin: 18px 0 0; font-size: 1rem; line-height: 1.65; color:var(--ink-soft); text-wrap: pretty; }
+  .picker, .transport { display: none; }
+  .ready .transport { display: flex; align-items:center; margin: 0 -5px; }
+  .transport input { min-width:0; width:100%; margin:0 6px; height:38px; appearance:none; background:transparent; accent-color:var(--ocean); }
+  .transport input:disabled { cursor:default; opacity:.5; }
+  .transport input::-webkit-slider-runnable-track { height:3px; border-radius:2px; background:var(--line-strong); }
+  .transport input::-moz-range-track { height:3px; border-radius:2px; background:var(--line-strong); }
+  .transport input::-webkit-slider-thumb { appearance:none; height:12px; width:12px; border:0; border-radius:50%; background:var(--ocean); margin-top:-4.5px; }
+  .transport input::-moz-range-thumb { height:12px; width:12px; border:0; border-radius:50%; background:var(--ocean); }
+  .transport button, .expand { display:grid; place-items:center; flex:0 0 32px; height:42px; padding:0; border:0; color:var(--ink); background:transparent; }
+  .transport .speed { flex-basis:42px; font:500 .8rem var(--mono); }
+  .transport :is(a,button):hover, .transport [aria-pressed=true], .play[data-state=pause] { color:var(--ocean); }
+  svg { display:block; width:17px; height:17px; }
+  .replay, .expand path { stroke:currentColor; stroke-width:2; stroke-linejoin:round; fill:none; }
+  .pause, .replay, .play:not([data-state=play]) .start { display:none; }
+  [data-state=pause] .pause, [data-state=replay] .replay { display:block; }
+  @media (max-width: 640px) {
+    .films { display:block; }
+    .film { margin:0 auto 14px; max-width:345px; }
+    .ready .film:not(.active) { display:none; }
+    .ready .picker { display:flex; margin:0 auto 10px; max-width:345px; border-bottom:1px solid var(--line); }
+    .picker button { flex:1; min-height:42px; border:none; background:transparent; padding:0 2px; color:var(--muted); font:550 .89rem var(--sans); }
+    .picker [aria-pressed=true] { color:var(--ocean); box-shadow:inset 0 -2px var(--ocean); }
+    .transport button, .expand { height:44px; flex-basis:40px; }
+    .film p { text-align:center; }
+    .spark figcaption { font-size:.96rem; margin-top:14px; }
+  }
+  @media print { .spark .picker, .spark .transport { display:none; } }
+</style>
