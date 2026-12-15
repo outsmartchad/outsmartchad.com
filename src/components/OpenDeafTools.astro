@@ -95,6 +95,24 @@ const { chinese = false } = Astro.props;
     }
   });
 
+  const notes = Array.from(document.querySelectorAll<HTMLDetailsElement>('#ledger .od-notes'));
+  const expand = document.querySelector<HTMLButtonElement>('#od-expand');
+  if (expand && notes.length) {
+    const sync = () => {
+      const allOpen = notes.every(note => note.open);
+      expand.setAttribute('aria-expanded', String(allOpen));
+      expand.querySelector('span')!.textContent = allOpen ? expand.dataset.less! : expand.dataset.more!;
+    };
+    expand.addEventListener('click', () => {
+      const open = notes.some(note => !note.open);
+      notes.forEach(note => { note.open = open; });
+      sync();
+    });
+    notes.forEach(note => note.addEventListener('toggle', sync));
+    sync();
+    expand.hidden = false;
+  }
+
   function revealFragment() {
     const fragment = location.hash.slice(1);
     if (!fragment) return;
@@ -102,7 +120,7 @@ const { chinese = false } = Astro.props;
     if (!target) return;
     const show = views.get(fragment);
     let opened = false;
-    for (let el = target.parentElement; el; el = el.parentElement) {
+    for (let el: HTMLElement | null = target; el; el = el.parentElement) {
       if (el instanceof HTMLDetailsElement && !el.open) {
         el.open = true;
         opened = true;
@@ -113,6 +131,33 @@ const { chinese = false } = Astro.props;
   }
   revealFragment();
   window.addEventListener('hashchange', revealFragment);
+  // The same hash won't fire twice if a reader closed a note and scrolled back up.
+  document.querySelectorAll<HTMLAnchorElement>('#stack a').forEach(link => {
+    link.addEventListener('click', () => {
+      if (link.hash === location.hash) revealFragment();
+    });
+  });
+
+  // A one-coordinate illustration of the straight training path, not an inference trace.
+  const example = document.querySelector<HTMLElement>('#flow-example');
+  if (example) {
+    const input = example.querySelector<HTMLInputElement>('input')!;
+    const time = example.querySelector<HTMLElement>('[data-time]')!;
+    const state = example.querySelector<HTMLElement>('[data-state]')!;
+    const chinese = document.documentElement.lang.startsWith('zh');
+    function showPoint() {
+      const t = input.valueAsNumber;
+      const value = (4 * t).toFixed(2);
+      time.textContent = t.toFixed(2);
+      state.textContent = value;
+      input.setAttribute('aria-valuetext', chinese
+        ? `時間 ${time.textContent}，位置 ${value}，目標速度 4`
+        : `Time ${time.textContent}, position ${value}, target velocity 4`);
+    }
+    input.addEventListener('input', showPoint);
+    showPoint();
+    example.hidden = false;
+  }
 
   // The statically drawn points are the values in millimetres, before the SVG axis flip.
   const trace = document.querySelector<HTMLElement>('#hand-trace');

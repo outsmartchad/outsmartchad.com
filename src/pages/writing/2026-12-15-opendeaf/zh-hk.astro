@@ -3,6 +3,7 @@ import { Content, frontmatter, rawContent } from '@/articles/opendeaf.zh-hk.md';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import OpenDeafHead from '@/components/OpenDeafHead.astro';
 import OpenDeafTools from '@/components/OpenDeafTools.astro';
+import OpenDeafModels from '@/components/OpenDeafModels.astro';
 import OpenDeafClips from '@/components/OpenDeafClips.astro';
 import { studyImage, studyPath } from '@/utils/opendeaf';
 import { estimateReadingMinutes } from '@/utils/reading';
@@ -24,12 +25,13 @@ import { estimateReadingMinutes } from '@/utils/reading';
       <div class="article-meta">
         <time datetime={frontmatter.date}>2026 年 12 月 15 日</time>
         <span class="article-meta__sep">·</span>
-        <span>約 {estimateReadingMinutes(rawContent())} 分鐘</span>
+        <span>日誌約 {estimateReadingMinutes(rawContent())} 分鐘</span>
         <span class="article-meta__sep">·</span>
         <span>粵語 → 香港手語</span>
       </div>
     </header>
     <OpenDeafClips chinese />
+    <OpenDeafModels chinese fullMinutes={estimateReadingMinutes(rawContent(), true)} />
     <div class="prose" id="ledger"><Content /></div>
     <footer class="article-footer no-print">
       <nav aria-label="其他文章" class="od-footer">

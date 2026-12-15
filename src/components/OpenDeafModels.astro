@@ -1,0 +1,59 @@
+---
+interface Props { chinese?: boolean; fullMinutes: number }
+const { chinese = false, fullMinutes } = Astro.props;
+
+const paths = [
+  {
+    title: chinese ? '從字幕生成動作' : 'From caption to motion',
+    steps: [
+      ['train-cfm', 'Qwen3-4B', chinese ? '固定權重，每個詞元輸出 2,560 個數值' : 'Frozen text encoder · 2,560 values per token'],
+      ['flow-matching', 'CFM DiT · 31.26M', chinese ? '學習動作的時長和軌跡，第三階段用了 18,435 段片' : 'Learns timing and motion · 18,435 training clips in Phase 3'],
+      ['train-vae', 'MotionVAE · 9.70M', chinese ? '用 7,061 段動作訓練，每秒解碼 30 幀' : 'Trained on 7,061 clips · decodes 30 frames per second'],
+      ['wrists', 'OD3M → RealityKit', chinese ? '把每幀的骨骼旋轉和表情套到 iOS 角色' : 'Applies the pose to the iOS avatar'],
+    ],
+  },
+  {
+    title: chinese ? '從粵語找出事實' : 'From Cantonese to facts',
+    steps: [
+      ['speech', 'Whisper', chinese ? '把錄音轉成文字，也可以直接打字' : 'Transcribes speech. Typed text skips this step.'],
+      ['train-language', 'mmBERT-base · 306.94M', chinese ? '遮去部分詞語，讓模型讀上下文補回，續訓 5,000 步' : 'Learns to fill gaps in Cantonese text · 5,000 updates'],
+      ['train-tagger', chinese ? 'LoRA + 逐字標記' : 'LoRA + character tagger', chinese ? '用 2,160 句合成例句學習標記 11 類資料' : 'Finds 11 roles such as time and speaker · 2,160 synthetic examples'],
+      ['dinner-output', chinese ? '人手核對' : 'Human review', chinese ? '「七點，唔係六點」究竟否定了哪個時間？' : '“Seven, not six.” Which time did the speaker rule out?'],
+    ],
+  },
+];
+---
+<figure id="stack" aria-labelledby="model-title">
+  <div class="od-model-heading">
+    <h2 id="model-title">{chinese ? 'OpenDeaf 怎樣運作？' : 'How OpenDeaf works'}</h2>
+    <a href="#dinner-reading">{chinese ? '跳到日誌 ↓' : 'Jump to the journal ↓'}</a>
+  </div>
+  <div class="od-flow">
+    {paths.map(({ title, steps }) => (
+      <section>
+        <h3>{title}</h3>
+        <ol>
+          {steps.map(([target, label, description]) => (
+            <li>
+              <a href={'#' + target}>
+                <b>{label}</b><span aria-hidden="true">↘</span>
+                <small>{description}</small>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+  <figcaption>
+    {chinese
+      ? '訓練時先教 MotionVAE 還原動作，再固定它和 Qwen3，讓 CFM DiT 學習生成動作。mmBERT 的粵語標記仍由人核對，未接到虛擬人。'
+      : 'We trained MotionVAE first, then froze it and Qwen3 while the DiT learned to generate motion. The Cantonese experiment runs separately. We review mmBERT’s labels by hand. They don’t drive the avatar.'}
+  </figcaption>
+  <button type="button" id="od-expand" hidden aria-expanded="false" aria-controls="ledger"
+    data-more={chinese ? '展開全部技術筆記' : 'Expand all technical notes'}
+    data-less={chinese ? '收起全部技術筆記' : 'Collapse all technical notes'}>
+    <span></span>
+    <small>{chinese ? `全文約 ${fullMinutes} 分鐘` : `${fullMinutes} min in full`}</small>
+  </button>
+</figure>

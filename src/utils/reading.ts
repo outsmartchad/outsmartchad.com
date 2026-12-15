@@ -37,8 +37,10 @@ export function toRssDate(dateStr: string): Date {
   return new Date(Date.UTC(year, month - 1, day, 4, 0, 0)); // 12:00 HKT
 }
 
-export function estimateReadingMinutes(markdown: string): number {
-  const cleaned = markdown
+export function estimateReadingMinutes(markdown: string, includeNotes = false): number {
+  // The article list quotes the short journal. The model guide shows the full reading time.
+  const body = includeNotes ? markdown : markdown.replace(/<details class="od-notes"[^>]*>[\s\S]*?<\/details>/g, ' ');
+  const cleaned = body
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`[^`]*`/g, ' ')
     .replace(/<[^>\n]+>/g, ' ')

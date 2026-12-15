@@ -4,6 +4,7 @@ import { publishedWriting } from '@/utils/writing';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import OpenDeafHead from '@/components/OpenDeafHead.astro';
+import OpenDeafModels from '@/components/OpenDeafModels.astro';
 import OpenDeafClips from '@/components/OpenDeafClips.astro';
 import OpenDeafTools from '@/components/OpenDeafTools.astro';
 import { studyPath, studyImage } from '@/utils/opendeaf';
@@ -53,13 +54,18 @@ const isOpenDeaf = `/writing/${post.id}/` === studyPath;
           </>
         )}
         <span class="article-meta__sep">·</span>
-        <span>{mins} min read</span>
+        <span>{mins} min {isOpenDeaf ? 'journal' : 'read'}</span>
         <span class="article-meta__sep">·</span>
         <span>{isOpenDeaf ? 'Cantonese → HKSL' : '#' + post.data.category}</span>
       </div>
     </header>
 
-    {isOpenDeaf ? <OpenDeafClips /> : <TableOfContents headings={headings} />}
+    {isOpenDeaf ? (
+      <>
+        <OpenDeafClips />
+        <OpenDeafModels fullMinutes={estimateReadingMinutes(post.body ?? '', true)} />
+      </>
+    ) : <TableOfContents headings={headings} />}
 
     {post.data.epigraph && (
       <blockquote class="article-epigraph">
