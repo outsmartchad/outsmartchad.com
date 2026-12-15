@@ -29,9 +29,9 @@ export const CV = {
         'Building across three areas: OpenDeaf and the OpenSign open-weights sign language model (starting with Hong Kong Sign Language and built to scale across all languages), local LLM benchmarks on a single 128 GB DGX Spark, and multi-chain trading tools.',
     },
     {
-      role: 'Founder & Sole Engineer',
+      role: 'Cofounder',
       org: '321GoShoot (iOS & Android)',
-      period: '2026 — Present',
+      period: 'Apr 2026 – Oct 2026',
       summary:
         'Built and shipped the Beyblade X companion app for Hong Kong & Taiwan on iOS and Android. Grown organically to 35,000+ users — reaching Top 5 in App Store Social Networking (Apr 2026), Top 20 overall downloads across all apps in its first 3 months (Apr–Jun 2026), and featured on TVB Sunday Report (Jul 2026). Includes Bluetooth launcher telemetry, tournaments, live battle maps, clubs, a parts catalog, and a marketplace in 7 languages.',
       href: 'https://321goshoot.app/',
