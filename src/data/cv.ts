@@ -104,5 +104,5 @@ export const CV = {
     { school: 'City University of Hong Kong', degree: 'BSc in Computer Science', period: 'Sep 2023 – Jun 2025' },
     { school: 'Hong Kong Community College', degree: 'Associate in Information Technology', period: 'Sep 2021 – Jun 2023' },
   ],
-  note: 'Open to collaborations in local AI, sign language tech, and software engineering.',
+  note: 'Open to collaborations in local LLM, sign language tech, and software engineering.',
 };
