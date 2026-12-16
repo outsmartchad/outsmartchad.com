@@ -1,231 +1,161 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { CV } from '@/data/cv';
+import { SITE } from '@/config/site';
 
 const pdf = '/cv/Vincent-So-CV.pdf';
-const skills = [
-  ['Languages', 'TypeScript, JavaScript, Python, Swift, Kotlin, Rust, SQL'],
-  ['Machine learning', 'PyTorch, Hugging Face Transformers, CUDA'],
-  ['LLM inference', 'vLLM, SGLang, llama.cpp, GGUF models, FP8 and NVFP4 quantization'],
-  ['Applications', 'React, Node.js, SwiftUI, Jetpack Compose, REST APIs, WebSockets'],
-  ['Cloud and data', 'Firebase Cloud Functions, Firestore, PostgreSQL, Redis, Elasticsearch'],
-  ['Developer tools', 'Docker, Git, GitLab CI/CD, Claude Code, Codex'],
-];
 ---
 
 <BaseLayout
-  title="Software Engineer CV"
-  description="Vincent So’s software engineering experience, selected projects, technical skills and education. Read the CV online or download the one-page PDF."
+  title="Curriculum Vitae"
+  description="Curriculum Vitae of Vincent So (outsmartchad) — independent systems builder, cofounder of 321GoShoot, local AI silicon researcher, and open-source contributor."
 >
   <link slot="head" rel="alternate" type="application/pdf" title="Vincent So’s CV (PDF)" href={pdf} />
-  <div class="reading-shell resume">
-    <header class="intro">
-      <div class="identity">
+  <div class="reading-shell">
+    <header class="page-intro reveal">
+      <div class="cv-header-bar">
         <div>
-          <h1>Vincent So</h1>
-          <p class="occupation">Software Engineer <span>Hong Kong</span></p>
+          <p class="kicker">
+            <span>CV</span>
+          </p>
+          <h1 class="display-title page-intro__title">{CV.name}</h1>
+          <p style="margin:0;font:400 13px/1.6 var(--mono);color:var(--muted);">
+            @{CV.handle} · {CV.location} · {SITE.domain}
+          </p>
         </div>
-        <div class="actions no-print">
-          <a class="press-pill press-pill--solid" href={pdf} download="Vincent-So-CV.pdf">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
-              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
-            </svg>
-            Download PDF
+        <div class="cv-pdf no-print">
+          <a class="editorial-link" href={pdf} download="Vincent-So-CV.pdf">
+            Download PDF <span aria-hidden="true">↓</span>
           </a>
-          <a href={pdf} target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a>
+          <a class="editorial-link" href={pdf} target="_blank" rel="noopener">
+            Open PDF <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </div>
-      <address id="cv-languages" aria-label="Contact Vincent So">
-        <a href="mailto:chiwang1712@gmail.com">chiwang1712@gmail.com</a>
-        <a href="tel:+85256171671">+852 5617 1671</a>
-        <a href="/">outsmartchad.com</a>
-        <a href="https://github.com/outsmartchad">GitHub</a>
-        <a href="https://www.linkedin.com/in/vincent-so-22640b279/">LinkedIn</a>
-        <a href="https://huggingface.co/Vincentso">Hugging Face</a>
-      </address>
+
+      <p class="page-intro__lead" style="margin-top:24px;">
+        {CV.statement}
+      </p>
     </header>
 
-    <section aria-labelledby="cv-practice">
-      <h2 id="cv-practice">Experience</h2>
-      <article>
-        <header>
-          <h3><a href="https://321goshoot.app/">321GoShoot</a> <span>Cofounder</span></h3>
-          <p class="period">Apr 2026 – Oct 2026</p>
-        </header>
-        <p class="highlights"><strong>35,000+ users</strong> · App Store <strong>Top 5</strong> Social Networking, <strong>Top 20</strong> overall (Apr–Jun) · Featured on <a href="https://youtu.be/sEOFJ-X5xcw">TVB Sunday Report</a></p>
-        <ul>
-          <li>Built native iOS and Android apps in SwiftUI and Jetpack Compose. Delivered tournament search, stock alerts and match tracking in seven languages using TypeScript and Firebase Cloud Functions.</li>
-          <li>Reduced estimated daily Firestore reads for catalogue rankings by <strong>79%</strong>, from 638,000 to 133,000. Cached ownership totals for 24 hours while keeping rankings on a three-hour refresh cycle.</li>
-          <li>Implemented paid subscriptions with StoreKit 2 and Google Play Billing, including server-side purchase verification to control access to member features.</li>
-        </ul>
-      </article>
-      <article>
-        <header>
-          <h3>eWalker Consulting (HK) Limited <span>Associate Software Developer</span></h3>
-          <p class="period">Jun 2024 – Apr 2025</p>
-        </header>
-        <ul>
-          <li>Cleaned and prepared data for an LLM-based security monitoring system associated with iAM Smart.</li>
-          <li>Evaluated how well Qwen, MiniMax, DeepSeek and Llama identified potentially harmful Linux commands.</li>
-          <li>Built React features for an internal attendance app and automated testing with GitLab CI/CD.</li>
-        </ul>
-      </article>
-    </section>
-
-    <section aria-labelledby="cv-selected">
-      <h2 id="cv-selected">Selected Projects</h2>
-      <article>
-        <header>
-          <h3><a href="/about/#opendeaf">OpenDeaf</a> <span>Sign Language AI &amp; Accessibility</span></h3>
-          <p class="period">In Development · Dec 2026 – Present</p>
-        </header>
-        <p>Training <strong>OpenSign</strong>, a model for Hong Kong Sign Language (HKSL), with plans to open-source the code and release the <strong>model weights</strong> so developers can adapt it to other sign languages.</p>
-      </article>
-      <article>
-        <header>
-          <h3><a href="https://321goshoot.app/3d/">321GoShoot Open 3D</a></h3>
-          <p class="period">Dec 2026</p>
-        </header>
-        <p>Released 783 downloadable 3D models and built a <a href="https://github.com/outsmartchad/beyblade-x-open-3d">Model Context Protocol (MCP) server</a> so AI agents can find compatible parts and assemble them into a single model.</p>
-      </article>
-      <article>
-        <header>
-          <h3><a href="/recipes/">Local LLM Benchmarks</a></h3>
-          <p class="period">Nov 2026</p>
-        </header>
-        <p>Published 17 reproducible setups for testing large language models on one 128 GB NVIDIA DGX Spark. Compared throughput, latency and memory use across engines including vLLM and SGLang.</p>
-      </article>
-      <article>
-        <header>
-          <h3><a href="https://github.com/outsmartchad/solana-dex-cli">Solana DEX CLI</a></h3>
-          <p class="period">May 2024 – Mar 2026</p>
-        </header>
-        <p>Built a command-line trading tool and Node.js library with adapters for 18 decentralized exchanges and 12 transaction submission services. The project has <strong>580+ GitHub stars</strong> and <strong>190+ forks</strong>.</p>
-      </article>
-    </section>
-
-    <section aria-labelledby="cv-craft">
-      <h2 id="cv-craft">Technical Skills</h2>
-      <dl>
-        {skills.map(([category, list]) => <div><dt>{category}</dt><dd>{list}</dd></div>)}
-      </dl>
-    </section>
-
-    <section aria-labelledby="cv-education">
-      <h2 id="cv-education">Education</h2>
-      <div class="degree">
-        <h3>City University of Hong Kong <span>BSc in Computer Science</span></h3>
-        <time datetime="2025">2025</time>
-      </div>
-      <div class="degree">
-        <h3>Hong Kong Community College <span>Associate in Information Technology</span></h3>
-        <time datetime="2023">2023</time>
+    <section class="cv-section" aria-labelledby="cv-practice">
+      <h2 id="cv-practice" class="cv-section__heading">Experience</h2>
+      <div class="cv-entries">
+        {CV.practice.map((item) => (
+          <article>
+            <div class="cv-entry__top">
+              <h3 class="cv-entry__role">
+                {item.href ? (
+                  <a class="editorial-link" href={item.href} target="_blank" rel="noopener noreferrer">
+                    {item.role}
+                  </a>
+                ) : (
+                  item.role
+                )}
+              </h3>
+              <span class="cv-entry__period">{item.period}</span>
+            </div>
+            <p class="cv-entry__org">{item.org}</p>
+            <p class="cv-entry__desc">{item.summary}</p>
+            {item.pressHref && (
+              <p class="cv-entry__desc" style="margin-top:6px;">
+                <a class="editorial-link" href={item.pressHref} target="_blank" rel="noopener noreferrer">
+                  {item.pressLabel ?? 'Press'} ↗
+                </a>
+              </p>
+            )}
+          </article>
+        ))}
       </div>
     </section>
 
-    <footer class="no-print">
-      <a href="/cv/profile/">Extended profile <span aria-hidden="true">→</span></a>
-      <a href={pdf} download="Vincent-So-CV.pdf">Download one-page PDF</a>
-    </footer>
+    <section class="cv-section" aria-labelledby="cv-selected">
+      <h2 id="cv-selected" class="cv-section__heading">Selected Projects</h2>
+      <div class="cv-entries">
+        {CV.selectedProjects.map((item) => (
+          <article>
+            <div class="cv-entry__top">
+              <h3 class="cv-entry__role">
+                {item.href ? (
+                  <a class="editorial-link" href={item.href} target="_blank" rel="noopener noreferrer">
+                    {item.role} ↗
+                  </a>
+                ) : (
+                  item.role
+                )}
+              </h3>
+              <span class="cv-entry__period">{item.period}</span>
+            </div>
+            <p class="cv-entry__org">{item.org}</p>
+            <p class="cv-entry__desc">{item.summary}</p>
+            {item.pressHref && (
+              <p class="cv-entry__desc" style="margin-top:6px;">
+                <a class="editorial-link" href={item.pressHref} target="_blank" rel="noopener noreferrer">
+                  {item.pressLabel ?? 'Press'} ↗
+                </a>
+              </p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-craft">
+      <h2 id="cv-craft" class="cv-section__heading">Skills</h2>
+      <div class="cv-skills-grid">
+        {CV.skills.map((group) => (
+          <div class="cv-skill-group">
+            <h3>{group.label}</h3>
+            <p>{group.items}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-languages">
+      <h2 id="cv-languages" class="cv-section__heading">Languages &amp; Contact</h2>
+      <div class="cv-entries" style="gap:14px;">
+        <p class="cv-entry__desc">{CV.languages}</p>
+        <p class="cv-entry__desc">
+          {SITE.social.map((s, idx) => (
+            <>
+              <a class="editorial-link" href={s.href} target="_blank" rel="noopener noreferrer">
+                {s.label} ({s.handle})
+              </a>
+              {idx < SITE.social.length - 1 ? ' · ' : ''}
+            </>
+          ))}
+        </p>
+        <p style="margin:6px 0 0;font:400 14.5px/1.65 var(--sans);color:var(--muted);">
+          {CV.note}
+        </p>
+      </div>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-education">
+      <h2 id="cv-education" class="cv-section__heading">Education</h2>
+      <div class="cv-entries">
+        {CV.education.map(({ school, degree, year }) => (
+          <article>
+            <div class="cv-entry__top">
+              <h3 class="cv-entry__role">{school}</h3>
+              <time class="cv-entry__period" datetime={year}>{year}</time>
+            </div>
+            <p class="cv-entry__desc">{degree}</p>
+          </article>
+        ))}
+      </div>
+    </section>
   </div>
 </BaseLayout>
 
 <style>
-  .resume {
-    --reading-width: 820px;
-    font: 400 16px/1.63 var(--sans);
-    color: var(--ink-soft);
-    overflow-wrap: anywhere;
-  }
-  h1, h2, h3, p, ul, dl, dd { margin: 0; }
-  h1, h3, strong, dt { color: var(--ink); }
-  a:not(.press-pill) {
-    color: var(--link);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: .2em;
-  }
-  a:not(.press-pill):is(:hover, :focus-visible) {
-    color: var(--link-hover);
-    text-decoration-color: currentColor;
-  }
-  .intro { padding: clamp(32px, 6vw, 60px) 0 25px; }
-  .identity, .actions, address, footer {
+  .cv-pdf {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
-    gap: 8px 18px;
+    gap: 6px 20px;
+    font: 400 14px/1.6 var(--sans);
   }
-  .identity, footer { justify-content: space-between; }
-  h1 { font-size: clamp(34px, 5vw, 48px); letter-spacing: -.042em; line-height: 1.14; }
-  .occupation { margin-top: 6px; font-weight: 600; }
-  .occupation span { margin-left: .65em; color: var(--muted); font-size: .92em; font-weight: 400; }
-  .actions, address, footer { font: 500 14px/1.6 var(--sans); }
-  .actions a { display: inline-flex; min-height: 42px; align-items: center; gap: 6px; }
-  address { margin-top: 20px; font-weight: 400; }
-  address a { white-space: nowrap; }
-  section, footer { border-top: 1px solid var(--line); padding: 26px 0 30px; }
-  h2 {
-    font: 600 13px/1.45 var(--mono);
-    text-transform: uppercase;
-    color: var(--accent);
-    letter-spacing: .085em;
-    margin-bottom: 20px;
-  }
-  article + article { margin-top: 24px; }
-  article header, .degree {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 3px 12px;
-  }
-  article header { margin-bottom: 7px; }
-  h3 { font: 600 18px/1.42 var(--sans); letter-spacing: -.015em; }
-  h3 span { color: var(--muted); font-weight: 400; font-size: .9em; }
-  h3 span::before { content: "·"; padding-inline: .2em .44em; }
-  .period, time { font: 400 12px/1.6 var(--mono); color: var(--muted); }
-  .highlights { margin-bottom: 10px; font-size: .94em; }
-  ul { padding-inline-start: 1.22em; }
-  li::marker { color: var(--muted); }
-  li + li { margin-top: .35em; }
-  dl > div { display: grid; grid-template-columns: 10em minmax(0, 1fr); gap: 0 20px; }
-  dl > div + div { margin-top: 6px; }
-  dt { font-weight: 600; }
-  .degree + .degree { margin-top: .7em; }
-  .degree h3 { font-size: 1em; }
-  .degree h3 span { font-size: 1em; }
-  footer { padding-bottom: 8px; }
-  @media screen and (max-width: 680px) {
-    .identity { align-items: flex-start; flex-direction: column; gap: 16px; }
-    .actions { gap: 16px; }
-    address { gap: 8px 14px; }
-    address a { white-space: normal; }
-    section, footer { padding-block: 22px; }
-    h2 { margin-bottom: 16px; }
-    article header { flex-direction: column; }
-    h3 span { display: block; margin-top: 2px; }
-    h3 span::before { content: none; }
-    .degree { flex-wrap: nowrap; }
-    dl > div { grid-template-columns: 1fr; }
-    dl > div + div { margin-top: 13px; }
-  }
-  @media print {
-    @page { size: A4; margin: 13mm 15mm; }
-    :global(html), :global(body) { min-height: auto; background: white; }
-    .resume { font-size: 9.6pt; line-height: 1.32; }
-    .resume, h1, h2, h3, h3 span, strong, .occupation span, .period, time, dt { color: #111; }
-    .actions, footer { display: none; }
-    .intro { padding: 0 0 8pt; }
-    h1 { font-size: 21pt; }
-    .occupation { margin-top: 1pt; }
-    address { margin-top: 4pt; gap: 1pt 9pt; font-size: 8.8pt; }
-    section { padding: 7pt 0; border-color: #ccc; }
-    h2 { font-size: 9pt; margin-bottom: 4pt; }
-    h3 { font-size: 10pt; }
-    .period, time { font-size: 8pt; }
-    article, .degree, dl > div { break-inside: avoid; }
-    article + article { margin-top: 5pt; }
-    article header, .highlights { margin-bottom: 2pt; }
-    li + li, .degree + .degree, dl > div + div { margin-top: 1.5pt; }
-  }
+  .cv-pdf a { padding-block: 6px; }
+  @media print { .cv-pdf { display: none; } }
 </style>
