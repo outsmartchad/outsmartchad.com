@@ -24,9 +24,9 @@ export const CV = {
     {
       role: 'Independent Researcher & Builder',
       org: 'Personal Studio · Hong Kong',
-      period: '2025 — Present',
+      period: 'Nov 2026 – Present',
       summary:
-        'Building across three areas: OpenDeaf and the OpenSign open-weights sign language model (starting with Hong Kong Sign Language and built to scale across all languages), local LLM benchmarks on a single 128 GB DGX Spark, and multi-chain trading tools.',
+        'Building OpenDeaf and training OpenSign for Hong Kong Sign Language (HKSL), with plans to release the model weights so developers can adapt OpenSign to other sign languages. Benchmarking local LLMs on a single 128 GB NVIDIA DGX Spark.',
     },
     {
       role: 'Cofounder',
