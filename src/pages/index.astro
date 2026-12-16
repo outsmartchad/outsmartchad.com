@@ -2,6 +2,7 @@
 import { publishedWriting } from '@/utils/writing';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE } from '@/config/site';
+import { CV } from '@/data/cv';
 import { chinesePath, studyPath } from '@/utils/opendeaf';
 import { estimateReadingMinutes, formatDateMedium } from '@/utils/reading';
 
@@ -32,6 +33,7 @@ const allPosts = await publishedWriting(true);
 
         <div class="identity-meta">
           <p class="identity-motto">“{SITE.motto}”</p>
+          <p class="identity-note">{CV.note}</p>
           <span class="identity-coord">{SITE.location}</span>
         </div>
 

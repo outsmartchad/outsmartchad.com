@@ -483,7 +483,8 @@ main {
   letter-spacing: 0.02em;
 }
 
-.identity-motto {
+.identity-motto,
+.identity-note {
   margin: 0;
   font: 400 14.5px/1.6 var(--sans);
   color: var(--muted);
