@@ -1146,90 +1146,6 @@ a.metric-pill:hover {
   color: var(--faint);
 }
 
-/* Margin Table of Contents (msuiche signature) */
-.toc-collapsed {
-  margin: 0 0 32px;
-  padding: 14px 18px;
-  background: var(--cream);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font-size: 13.5px;
-}
-
-.toc-collapsed summary {
-  cursor: pointer;
-  font: 500 12px/1.5 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink);
-}
-
-.toc-collapsed ul {
-  margin: 12px 0 0;
-  padding-left: 18px;
-  list-style: none;
-}
-
-.toc-collapsed li {
-  margin: 6px 0;
-}
-
-.toc-collapsed a {
-  color: var(--muted);
-}
-
-.toc-collapsed a:hover {
-  color: var(--accent);
-}
-
-.toc-sidebar {
-  display: none;
-}
-
-@media (min-width: 1340px) {
-  .toc-collapsed {
-    display: none;
-  }
-  .toc-sidebar {
-    display: block;
-    position: fixed;
-    top: 132px;
-    left: max(24px, calc(50% - 620px));
-    width: 205px;
-    max-height: calc(100vh - 180px);
-    overflow-y: auto;
-  }
-  .toc-sidebar__label {
-    margin: 0 0 14px;
-    font: 500 10.5px/1.4 var(--mono);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--faint);
-  }
-  .toc-sidebar ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .toc-sidebar a {
-    display: block;
-    padding: 6px 0 6px 14px;
-    border-left: 1px solid var(--line);
-    font: 400 12px/1.5 var(--sans);
-    color: var(--muted);
-    transition: color 140ms ease, border-color 140ms ease;
-  }
-  .toc-sidebar li.depth-3 a {
-    padding-left: 24px;
-    font-size: 11.5px;
-  }
-  .toc-sidebar a:hover,
-  .toc-sidebar a.is-active {
-    color: var(--accent);
-    border-left-color: var(--accent);
-  }
-}
-
 /* Prose body — msuiche clean minimal reading typography */
 .prose {
   font-family: var(--sans);
@@ -2459,9 +2375,7 @@ html[data-theme='ink'] .astro-code span {
   .site-header,
   .site-footer,
   .no-print,
-  .reading-progress,
-  .toc-sidebar,
-  .toc-collapsed {
+  .reading-progress {
     display: none !important;
   }
   .shell,

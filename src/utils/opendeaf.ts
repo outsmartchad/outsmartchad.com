@@ -1,3 +1,65 @@
 export const studyPath = '/writing/2026-12-15-opendeaf/';
 export const chinesePath = studyPath + 'zh-hk/';
 export const studyImage = '/images/opendeaf/cover.jpg';
+
+// Short labels keep the dated journal scannable, including notes inside disclosures.
+export function journalHeadings(zh = false) {
+  const rows: [string, string, string, number?][] = [
+    ['demos', 'Three demos', '三段示範', 0],
+    ['stack', 'How OpenDeaf works', '模型架構', 0],
+    ['dinner-reading', 'Dinner plans', '晚飯幾點？', 15],
+    ['dinner-probes', '13 ways to say it', '晚飯的 13 種說法'],
+    ['train-language', 'Cantonese pretraining', '粵語預訓練'],
+    ['sense-test', 'Word senses', '詞義測試'],
+    ['train-tagger', 'LoRA and news', 'LoRA 與新聞'],
+    ['source-test', 'Who said it?', '誰說活動延期？'],
+    [zh ? '左手腕偏了-128-厘米' : 'the-left-wrist-was-128-cm-off', 'Wrist position', '手腕位置'],
+    ['hand-measurements', '61 frames of hand error', '雙手誤差的 61 幀'],
+    ['news-test', 'TVB news', 'TVB 新聞'],
+    ['sync', 'Audio and subtitle timing', '聲畫與字幕對齊'],
+    [zh ? '三萬段轉寫為甚麼停了標註' : 'why-i-paused-labelling', 'The labelling pause', '暫停標註的原因'],
+    ['review-cost', 'Cost of a second read', '覆核費用'],
+    ['split-test', 'Joined sentences', '連句測試'],
+    ['speech', 'Whisper errors', '語音轉寫', 14],
+    ['corpus', 'Duplicate captions', '重複字幕', 13],
+    ['paired-data', 'Caption pairs', '雙語字幕數目'],
+    ['scoring', 'Correcting the score', '修正評分', 12],
+    ['shortcut', 'Mask leakage', '遮罩洩漏'],
+    ['teacher-test', 'Teacher vs Shortcut', '兩個模型的比較'],
+    ['time-bug', 'A timing bug', '時間錯配'],
+    ['planning', 'Reading the sentence', '理解句子', 11],
+    ['bridge', 'Skipping the 4B model', '省去 4B 模型'],
+    ['generator', 'Motion training', '動作訓練', 10],
+    ['training-hardware', 'GPU hours and cost', 'GPU 時數與費用'],
+    ['training-data', 'Datasets by stage', '各階段資料集'],
+    ['train-cfm', 'Training CFM DiT', '訓練 CFM DiT'],
+    ['flow-matching', 'From noise to motion', '從雜訊到動作'],
+    ['caption-pool', '18,435 training clips', '18,435 段訓練片'],
+    ['sampling', 'Sampling ratios', '抽樣比例'],
+    ['phone-log', 'On the phone', '手機示範', 9],
+    ['outtake-notes', 'What went wrong', '失敗片段'],
+    ['vae-training', 'MotionVAE', '動作重建', 8],
+    ['train-vae', 'Six branches', '六個分支'],
+    ['codec-pool', '30,000 training steps', '三萬步訓練'],
+    ['long-sequence', 'Drifting arms', '手臂漂移'],
+    ['rig', 'The avatar rig', '角色骨架', 7],
+    ['rig-build', 'Building in Blender', 'Blender 建模'],
+    ['rotations', 'Finger rotation', '手指旋轉'],
+    ['wrists', 'Sideways fingers', '手指側彎', 6],
+    ['pilot', 'Four early renders', '四張早期渲染圖'],
+    ['finger-tests', 'iOS finger tests', 'iOS 手指測試'],
+    ['first-day', 'The first dinner', '第一頓飯', 5],
+    ['next', 'What comes next', '下一步', 0],
+    ['build-log', 'Training timeline', '訓練時間表', 0],
+    ['check-results', 'Reproduce the results', '重算結果', 0],
+    ['sources', 'Sources and images', '資料來源與圖片', 0],
+  ];
+
+  return rows.map(([slug, english, chinese, day]) => ({
+    slug,
+    text: zh ? chinese : english,
+    depth: day === undefined ? 3 : 2,
+    expanded: slug === 'generator',
+    date: day ? (zh ? `12月${day}日` : `${day} Dec`) : undefined,
+  }));
+}

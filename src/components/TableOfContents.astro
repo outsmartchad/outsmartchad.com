@@ -3,73 +3,293 @@ export interface HeadingItem {
   depth: number;
   slug: string;
   text: string;
+  date?: string;
+  expanded?: boolean;
 }
 
 interface Props {
   headings: HeadingItem[];
-  label?: string;
+  chinese?: boolean;
 }
 
-const { headings, label = 'Contents' } = Astro.props;
-const visible = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const { headings, chinese = false } = Astro.props;
+const label = chinese ? '文章目錄' : 'Contents';
+const groups: { main: HeadingItem; children: HeadingItem[] }[] = [];
+for (const h of headings) {
+  if (h.depth === 2 || (h.depth === 3 && !groups.length)) groups.push({ main: h, children: [] });
+  else if (h.depth === 3) groups[groups.length - 1].children.push(h);
+}
 ---
 
-{visible.length >= 2 && (
-  <>
-    <aside class="toc-sidebar no-print" aria-label={label}>
-      <p class="toc-sidebar__label">{label}</p>
-      <ul>
-        {visible.map((h) => (
-          <li class={`depth-${h.depth}`}>
-            <a href={`#${h.slug}`} data-toc-link={h.slug}>
-              {h.text}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </aside>
-
-    <details class="toc-collapsed no-print">
-      <summary>{label} ({visible.length})</summary>
-      <ul>
-        {visible.map((h) => (
-          <li class={`depth-${h.depth}`}>
-            <a href={`#${h.slug}`}>{h.text}</a>
+{groups.length > 0 && (
+  <nav class="contents no-print" aria-label={label}>
+    <details class="toc" open>
+      <summary>
+        <span>{label}</span>
+        <span class="toc-current" aria-hidden="true"></span>
+      </summary>
+      <ul class="toc-list">
+        {groups.map(({ main, children }, index) => (
+          <li class:list={{ dated: main.date }}>
+            <div class="toc-row">
+              <a href={`#${main.slug}`} data-toc-link={main.slug}>
+                {main.date && <span class="toc-date">{main.date}</span>}
+                <span>{main.text}</span>
+              </a>
+              {main.date && children.length > 0 && (
+                <button type="button" hidden aria-expanded={main.expanded ? 'true' : 'false'} aria-controls={`toc-group-${index}`}
+                  aria-label={chinese ? `${main.date}的子章節` : `Subsections for ${main.date}`} />
+              )}
+            </div>
+            {children.length > 0 && (
+              <ul id={`toc-group-${index}`} class="toc-children">
+                {children.map(h => (
+                  <li><a href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a></li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>
     </details>
-  </>
+  </nav>
 )}
 
 <script>
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
-  if (links.length > 0 && 'IntersectionObserver' in window) {
-    const map = new Map<string, HTMLAnchorElement>();
-    links.forEach((a) => {
-      const id = a.dataset.tocLink;
-      if (id) map.set(id, a);
+  function setupContents(nav: HTMLElement) {
+    const toc = nav.querySelector<HTMLDetailsElement>('.toc')!;
+    const list = nav.querySelector<HTMLElement>('.toc-list')!;
+    const label = nav.querySelector<HTMLElement>('.toc-current')!;
+    const header = document.querySelector<HTMLElement>('.site-header')!;
+    const desktop = matchMedia('(min-width: 62rem)');
+    const entries = [...list.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')].flatMap(link => {
+      const target = document.getElementById(link.dataset.tocLink!);
+      return target ? [{ link, target }] : [];
     });
+    if (!entries.length) return;
 
-    const targets = Array.from(map.keys())
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
+    function toggle(button: HTMLButtonElement, open: boolean) {
+      button.setAttribute('aria-expanded', String(open));
+      document.getElementById(button.getAttribute('aria-controls')!)!.hidden = !open;
+    }
+    for (const button of list.querySelectorAll('button')) {
+      button.hidden = false;
+      toggle(button, button.getAttribute('aria-expanded') === 'true');
+      button.addEventListener('click', () => toggle(button, button.getAttribute('aria-expanded') !== 'true'));
+    }
 
-    const setActive = (id: string) => {
-      links.forEach((a) => a.classList.toggle('is-active', a.dataset.tocLink === id));
-    };
+    // Keep the current section in view without ever scrolling the document for it.
+    let active: HTMLAnchorElement | undefined;
+    function follow() {
+      if (!active || !toc.open || list.matches(':focus-within')) return;
+      const row = active.closest<HTMLElement>('.dated') ?? active;
+      const link = active.offsetHeight ? active : row;
+      const a = link.getBoundingClientRect();
+      const b = list.getBoundingClientRect();
+      if (a.bottom > b.bottom) list.scrollTop += a.bottom - b.bottom + 12;
+      else if (a.top < b.top) list.scrollTop -= b.top - a.top + 12;
+    }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleEntries = entries.filter((e) => e.isIntersecting);
-        if (visibleEntries.length > 0) {
-          setActive(visibleEntries[0].target.id);
+    function update() {
+      scheduled = false;
+      const line = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 16;
+      let current = entries[0];
+      for (const entry of entries) {
+        // Chromium can report boxes for headings inside a closed disclosure.
+        if (entry.target.parentElement?.closest('details:not([open])')) continue;
+        if (!entry.target.getClientRects().length) continue;
+        if (entry.target.getBoundingClientRect().top > line) break;
+        current = entry;
+      }
+      if (active === current.link) return;
+      active?.removeAttribute('aria-current');
+      active?.closest('.dated')?.classList.remove('current-day');
+      active = current.link;
+      active.setAttribute('aria-current', 'location');
+      const day = active.closest('.dated');
+      day?.classList.add('current-day');
+      const parent = active.closest('.toc-children');
+      const button = parent?.parentElement?.querySelector('button');
+      // Do not unfold a dozen entries just by scrolling past a closed note.
+      if (button && (!current.target.matches('details') || current.target.hasAttribute('open'))) toggle(button, true);
+      label.textContent = active.lastElementChild?.textContent ?? active.textContent;
+      follow();
+    }
+    let scheduled = false;
+    function schedule() {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(update);
+    }
+    function measure() {
+      const height = header.offsetHeight;
+      nav.style.setProperty('--header-h', height + 'px');
+      const gap = desktop.matches ? 0 : toc.querySelector('summary')!.offsetHeight;
+      document.documentElement.style.scrollPaddingTop = (height + gap + 14) + 'px';
+      schedule();
+    }
+    function layout() {
+      toc.open = desktop.matches;
+      measure();
+    }
+    toc.classList.add('toc-ready');
+    layout();
+    desktop.addEventListener('change', layout);
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('pageshow', schedule);
+    document.addEventListener('toggle', schedule, true);
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(measure);
+      observer.observe(header);
+      observer.observe(nav.closest('article')!);
+    }
+    toc.addEventListener('toggle', follow);
+    for (const { link, target } of entries) {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        for (let note = target.closest('details'); note; note = note.parentElement?.closest('details') ?? null) {
+          note.open = true;
         }
-      },
-      { rootMargin: '-96px 0px -65% 0px', threshold: 0.1 }
-    );
-
-    targets.forEach((el) => observer.observe(el));
-    if (targets[0]) setActive(targets[0].id);
+        if (!desktop.matches) toc.open = false;
+        schedule();
+      });
+    }
+    document.addEventListener('click', event => {
+      if (!desktop.matches && !nav.contains(event.target as Node)) toc.open = false;
+    });
+    nav.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && toc.open) {
+        toc.open = false;
+        toc.querySelector('summary')!.focus();
+      }
+    });
   }
+
+  document.querySelectorAll<HTMLElement>('nav.contents').forEach(setupContents);
 </script>
+
+<style>
+  .contents {
+    --highlight: var(--ocean, var(--accent));
+    --header-h: 70px;
+    color: var(--muted);
+    font: 400 .86rem/1.4 var(--sans);
+  }
+  .contents [hidden] { display: none; }
+  .toc { background: var(--paper); }
+  summary {
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    list-style: none;
+    padding: 12px 3px;
+    font: 600 .72rem/1.4 var(--mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after, button::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg) translateY(-2px);
+  }
+  summary::after { margin-left: auto; margin-right: 8px; }
+  .toc[open] summary::after, button[aria-expanded="true"]::after {
+    transform: rotate(225deg) translate(-1px, -1px);
+  }
+  .toc-current {
+    font: 450 .83rem/1.4 var(--sans);
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--highlight);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  ul { padding: 0; margin: 0; list-style: none; }
+  .toc-list {
+    background: var(--paper);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+    padding: 3px 0;
+  }
+  .toc-row { display: flex; align-items: stretch; }
+  .toc-row a { display: flex; gap: .58rem; align-items: baseline; flex: 1; min-width: 0; }
+  .toc-date { flex: none; width: 6.1ch; white-space: nowrap; font: 450 .72rem/1.5 var(--mono); }
+  .toc-date:lang(zh) { font: 500 .76rem/1.5 var(--sans); width: 4.4em; }
+  .dated + li:not(.dated), li:not(.dated) + .dated {
+    border-top: 1px solid var(--line);
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  a {
+    display: block;
+    padding: 7px 5px 7px 12px;
+    border-left: 2px solid transparent;
+    overflow-wrap: anywhere;
+  }
+  button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    min-width: 28px;
+    min-height: 30px;
+    padding: 0;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  .toc-children a { padding: 5px 8px 5px 24px; font-size: .8rem; border-color: var(--line); }
+  .dated .toc-children a { padding-left: 30px; }
+  .current-day .toc-row a, .current-day button, a:hover, button:hover, summary:hover { color: var(--highlight); }
+  button:hover { background: var(--foam); }
+  .toc-list a[aria-current], .current-day:has(ul[hidden]) .toc-row a {
+    border-color: var(--highlight);
+    color: var(--highlight);
+    background: color-mix(in srgb, var(--highlight) 7%, var(--paper));
+    font-weight: 600;
+  }
+  :is(a, button, summary):focus-visible { outline-offset: -2px; }
+  @media screen and (min-width: 62rem) {
+    :global(.article-wrap):has(> .contents) {
+      --rail: clamp(208px, 18vw, 244px);
+      --space: calc(var(--rail) + 18px);
+      width: calc(100% - var(--space));
+      margin-inline-start: max(var(--space), calc((100% - var(--reading-width)) / 2 - var(--gutter)));
+    }
+    .contents { position: absolute; right: 100%; top: 78px; bottom: 32px; width: var(--rail); }
+    .toc { position: sticky; top: calc(var(--header-h) + 18px); }
+    .toc-current { display: none; }
+    .toc-list {
+      max-height: calc(100vh - var(--header-h) - 92px);
+      max-height: calc(100dvh - var(--header-h) - 92px);
+    }
+    summary { padding-left: 14px; }
+  }
+  @media screen and (width < 62rem) {
+    .contents { margin: 0 0 20px; }
+    .toc { border-block: 1px solid var(--line); }
+    .toc-list { max-height: 54vh; padding: 5px 0 12px; }
+    .contents:has(.toc-ready) { position: sticky; top: var(--header-h); z-index: 20; }
+    .toc-ready .toc-list {
+      position: absolute;
+      inset: 100% 0 auto;
+      max-height: min(62dvh, 100dvh - var(--header-h) - 66px);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 12px 16px -12px #0003;
+    }
+    a, .toc-children a { font-size: .93rem; padding-block: 11px; }
+    button { min-width: 44px; min-height: 44px; }
+  }
+</style>

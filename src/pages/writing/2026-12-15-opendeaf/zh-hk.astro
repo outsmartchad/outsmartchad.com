@@ -5,7 +5,8 @@ import OpenDeafHead from '@/components/OpenDeafHead.astro';
 import OpenDeafTools from '@/components/OpenDeafTools.astro';
 import OpenDeafModels from '@/components/OpenDeafModels.astro';
 import OpenDeafClips from '@/components/OpenDeafClips.astro';
-import { studyImage, studyPath } from '@/utils/opendeaf';
+import TableOfContents from '@/components/TableOfContents.astro';
+import { studyImage, studyPath, journalHeadings } from '@/utils/opendeaf';
 import { estimateReadingMinutes } from '@/utils/reading';
 ---
 <BaseLayout
@@ -30,6 +31,7 @@ import { estimateReadingMinutes } from '@/utils/reading';
         <span>粵語 → 香港手語</span>
       </div>
     </header>
+    <TableOfContents headings={journalHeadings(true)} chinese />
     <OpenDeafClips chinese />
     <OpenDeafModels chinese fullMinutes={estimateReadingMinutes(rawContent(), true)} />
     <div class="prose" id="ledger"><Content /></div>

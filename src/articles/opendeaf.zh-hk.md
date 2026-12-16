@@ -370,11 +370,72 @@ Apple Vision 以每秒 25 格處理 70,200 格影像，另以每秒四次讀取 
 
 第三階段用了 18,435 段訓練片。[Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B) 讀文字，約 3,100 萬參數的 CFM DiT 生成動作，再由 MotionVAE 解碼成關節旋轉和表情。
 
-<h3 id="training-hardware">兩部機各自跑了甚麼？</h3>
+<h3 id="training-hardware">GPU 時數、費用與訓練資料</h3>
 
-我在家裏的 **NVIDIA DGX Spark（GB10）** 上訓練了六分支 MotionVAE 和 1C 階段的動作生成器。到 2A 階段，我在 **RunPod** 租了一張 **[NVIDIA RTX PRO 6000 Blackwell Server Edition](https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/)（96 GB）**，固定 MotionVAE 的權重，從頭訓練新的動作生成器。
+我先用家裏的 **NVIDIA DGX Spark（GB10）** 訓練 MotionVAE，再用同一批片訓練 1C 動作生成器。這 7,061 段訓練片來自 LC-HKSLT、ASL Citizen 和 How2Sign。
 
-RunPod 的日誌記錄了 2A、2B、詞彙訓練（P2）、姿勢提示（P1）和第三階段。第三階段每批 **128 個例子**，共更新 **10,000 步**。[各階段的訓練資料比例有甚麼變化？](#sampling)
+到 2A，我在 **RunPod** 租了一張 **[NVIDIA RTX PRO 6000 Blackwell Server Edition](https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/)（96 GB）**，固定 MotionVAE 的權重，從頭訓練新的 CFM DiT。到第三階段，訓練集增至 **18,435 段香港手語影片，來自八個來源**。
+
+<dl class="od-compute">
+<div><dt>DGX Spark · 兩個階段</dt><dd><strong>18 小時 32 分</strong>額外租機費 US$0</dd></div>
+<div><dt>RunPod · 五次租機</dt><dd><strong>13 小時 18 分</strong>租機合共約 US$62.37</dd></div>
+</dl>
+
+<div class="od-scroll od-runs" tabindex="0" role="region" aria-label="按先後排列的訓練紀錄。時間以時、分、秒表示，費用以美元計。">
+<table>
+<thead><tr><th scope="col">階段<small>步數 × 每批</small></th><th scope="col">來源數</th><th scope="col">訓練片段</th><th scope="col">步數 × 每批樣本</th><th scope="col">時:分:秒</th><th scope="col"><span>費用（美元）</span><small>美元</small></th></tr></thead>
+<tbody aria-label="DGX Spark · GB10">
+<tr><th scope="row">1C · VAE<small>30,000 × 32</small></th><td>3</td><td>7,061<small>3 個來源</small></td><td>30,000 × 32</td><td>1:18:14</td><td>0.00</td></tr>
+<tr><th scope="row">1C · CFM<small>40,000 × 32</small></th><td>3</td><td>7,061<small>3 個來源</small></td><td>40,000 × 32</td><td>17:13:32</td><td>0.00</td></tr>
+</tbody>
+<tbody aria-label="RunPod · RTX PRO 6000">
+<tr><th scope="row">2A<small>35,000 × 64</small></th><td>4</td><td>10,427<small>4 個來源</small></td><td>35,000 × 64</td><td>5:31:08</td><td>26.70</td></tr>
+<tr><th scope="row">2B<small>15,000 × 64<br>6,500 × 256</small></th><td>6</td><td>14,001<small>6 個來源</small></td><td>15,000 × 64<br>6,500 × 256</td><td>4:48:03</td><td>21.09</td></tr>
+<tr><th scope="row">P2 · 詞彙<small>8,000 × 128</small></th><td>6</td><td>14,416<small>6 個來源</small></td><td>8,000 × 128</td><td>0:58:35</td><td>5.37</td></tr>
+<tr><th scope="row">P1 · 姿勢<small>5,000 × 128</small></th><td>6</td><td>14,416<small>6 個來源</small></td><td>5,000 × 128</td><td>0:30:49</td><td>2.67</td></tr>
+<tr><th scope="row">3 · HKSL<small>10,000 × 128</small></th><td>8</td><td>18,435<small>8 個來源</small></td><td>10,000 × 128</td><td>1:28:57</td><td>6.54</td></tr>
+</tbody>
+</table>
+</div>
+
+時數按訓練日誌計算，包含中途驗證和儲存模型的時間。**US$62.37** 是根據五次租機前後的帳戶差額估算，已包括租機期間的設定、資料處理、評測和傳檔。以第三階段為例，整次租機約 **US$6.54**。按當時每小時 US$2.69 計算，其中 **1 小時 29 分鐘**的訓練約佔 **US$3.99**。
+
+這裏只計以上七個階段。Spark 的機價和電費、另租機器處理影片的開支、早期試跑、Shortcut 蒸餾和粵語文字模型訓練均另計。
+
+<details class="od-notes" id="training-data">
+<summary>每個階段用了哪些資料集？</summary>
+
+我按保存下來的資料檔，逐一點算每個階段的訓練片段。每一欄代表一組資料，同一段片可以在幾個階段重用。P2 和 P1 共用同一組資料，抽樣比例不同。第三階段已不再抽取兩個美國手語資料集的片段。
+
+<div class="od-scroll od-pools" tabindex="0" role="region" aria-label="各階段按來源劃分的訓練片段數目">
+<table>
+<thead><tr><th scope="col">資料集</th><th scope="col">1C</th><th scope="col">2A</th><th scope="col">2B</th><th scope="col">P2/P1</th><th scope="col">3</th></tr></thead>
+<tbody>
+<tr><th scope="row">LC-HKSLT</th><td>3,928</td><td>3,928</td><td>3,928</td><td>3,928</td><td>8,502</td></tr>
+<tr><th scope="row">ASL-Citizen</th><td>2,274</td><td>2,274</td><td>2,274</td><td>2,274</td><td>—</td></tr>
+<tr><th scope="row">How2Sign</th><td>859</td><td>859</td><td>859</td><td>859</td><td>—</td></tr>
+<tr><th scope="row">HKU-HKSLLEX</th><td>—</td><td>3,366</td><td>3,366</td><td>3,366</td><td>3,366</td></tr>
+<tr><th scope="row">YouTube-SL-25 (hks)</th><td>—</td><td>—</td><td>3,536</td><td>3,536</td><td>3,536</td></tr>
+<tr><th scope="row">CUHK-SLCO (words)</th><td>—</td><td>—</td><td>38</td><td>453</td><td>453</td></tr>
+<tr><th scope="row">HKSD Daily</th><td>—</td><td>—</td><td>—</td><td>—</td><td>2,349</td></tr>
+<tr><th scope="row">CUHK-SLCO (sentences)</th><td>—</td><td>—</td><td>—</td><td>—</td><td>108</td></tr>
+<tr><th scope="row">Silence Daily</th><td>—</td><td>—</td><td>—</td><td>—</td><td>74</td></tr>
+<tr><th scope="row">WeTV AngelHKSL</th><td>—</td><td>—</td><td>—</td><td>—</td><td>47</td></tr>
+</tbody>
+<tfoot>
+<tr><th scope="row">訓練</th><td>7,061</td><td>10,427</td><td>14,001</td><td>14,416</td><td>18,435</td></tr>
+<tr><th scope="row">驗證</th><td>857</td><td>1,023</td><td>1,386</td><td>1,453</td><td>1,800</td></tr>
+<tr><th scope="row">測試</th><td>230</td><td>363</td><td>880</td><td>920</td><td>1,107</td></tr>
+<tr><th scope="row">合計</th><td>8,148</td><td>11,813</td><td>16,267</td><td>16,789</td><td>21,342</td></tr>
+</tfoot>
+</table>
+</div>
+
+上表列出可供抽樣的片段數目，訓練時會重複抽取。2B 第一輪跑了 16,483 步，我從第 15,000 步接續訓練。表中步數只列保留的部分，時數則包括捨棄的 1,483 步和中途重啟。
+
+[下載片段數目、訓練時數與費用估算（JSON）](/images/opendeaf/training.json) · [查看各輪抽樣比例](#sampling)
+
+</details>
 
 <details class="od-notes" id="train-cfm">
 <summary>動作生成器怎樣訓練？Qwen3-4B 和 CFM DiT</summary>

@@ -7,7 +7,7 @@ import OpenDeafHead from '@/components/OpenDeafHead.astro';
 import OpenDeafModels from '@/components/OpenDeafModels.astro';
 import OpenDeafClips from '@/components/OpenDeafClips.astro';
 import OpenDeafTools from '@/components/OpenDeafTools.astro';
-import { studyPath, studyImage } from '@/utils/opendeaf';
+import { studyPath, studyImage, journalHeadings } from '@/utils/opendeaf';
 import { estimateReadingMinutes, formatDateLong, slugifyTag } from '@/utils/reading';
 
 export async function getStaticPaths() {
@@ -60,12 +60,13 @@ const isOpenDeaf = `/writing/${post.id}/` === studyPath;
       </div>
     </header>
 
-    {isOpenDeaf ? (
+    <TableOfContents headings={isOpenDeaf ? journalHeadings() : headings} />
+    {isOpenDeaf && (
       <>
         <OpenDeafClips />
         <OpenDeafModels fullMinutes={estimateReadingMinutes(post.body ?? '', true)} />
       </>
-    ) : <TableOfContents headings={headings} />}
+    )}
 
     {post.data.epigraph && (
       <blockquote class="article-epigraph">

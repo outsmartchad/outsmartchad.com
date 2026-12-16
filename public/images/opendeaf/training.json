@@ -1,0 +1,204 @@
+{
+  "schema": "opendeaf.motion-runs.v1",
+  "scope": "Two Phase 1C training stages on DGX Spark and five RunPod motion-generator jobs, December 2026. Excludes other runs, separately rented preprocessing jobs, language experiments and the Shortcut student.",
+  "timing": "Elapsed training stage wall time, including in-stage validation, checkpointing and the 2B handoff. Spark uses trainer elapsed time. RunPod uses the last launch or restart through stage completion in UTC. Stages may overlap in calendar time.",
+  "costs": "US cents. RunPod session estimates reconstructed from recorded account changes, including overhead during the rental. No itemized invoice. Spark counts additional GPU rental only. Hardware and electricity excluded.",
+  "inventory": "Prepared clips by source from the archived data shards. Columns count train, validation, test and all clips for each pool. A training clip may be sampled repeatedly. Pools overlap. Totals are not counts of historical draws or unique clips across runs.",
+  "hardware": {
+    "spark": "NVIDIA DGX Spark (GB10)",
+    "runpod": "NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB)"
+  },
+  "source_labels": [
+    "LC-HKSLT",
+    "ASL-Citizen",
+    "How2Sign",
+    "HKU-HKSLLEX",
+    "YouTube-SL-25 (hks)",
+    "CUHK-SLCO (words)",
+    "HKSD Daily",
+    "CUHK-SLCO (sentences)",
+    "Silence Daily",
+    "WeTV AngelHKSL"
+  ],
+  "pools": [
+    {
+      "pool": "1C",
+      "archives": 33,
+      "train": 7061,
+      "validation": 857,
+      "test": 230,
+      "total": 8148,
+      "train_by_source": {
+        "LC-HKSLT": 3928,
+        "ASL-Citizen": 2274,
+        "How2Sign": 859
+      }
+    },
+    {
+      "pool": "2A",
+      "archives": 63,
+      "train": 10427,
+      "validation": 1023,
+      "test": 363,
+      "total": 11813,
+      "train_by_source": {
+        "LC-HKSLT": 3928,
+        "ASL-Citizen": 2274,
+        "How2Sign": 859,
+        "HKU-HKSLLEX": 3366
+      }
+    },
+    {
+      "pool": "2B",
+      "archives": 96,
+      "train": 14001,
+      "validation": 1386,
+      "test": 880,
+      "total": 16267,
+      "train_by_source": {
+        "LC-HKSLT": 3928,
+        "ASL-Citizen": 2274,
+        "How2Sign": 859,
+        "HKU-HKSLLEX": 3366,
+        "YouTube-SL-25 (hks)": 3536,
+        "CUHK-SLCO (words)": 38
+      }
+    },
+    {
+      "pool": "P2/P1",
+      "archives": 92,
+      "train": 14416,
+      "validation": 1453,
+      "test": 920,
+      "total": 16789,
+      "train_by_source": {
+        "LC-HKSLT": 3928,
+        "ASL-Citizen": 2274,
+        "How2Sign": 859,
+        "HKU-HKSLLEX": 3366,
+        "YouTube-SL-25 (hks)": 3536,
+        "CUHK-SLCO (words)": 453
+      }
+    },
+    {
+      "pool": "3",
+      "archives": 141,
+      "train": 18435,
+      "validation": 1800,
+      "test": 1107,
+      "total": 21342,
+      "train_by_source": {
+        "LC-HKSLT": 8502,
+        "HKU-HKSLLEX": 3366,
+        "YouTube-SL-25 (hks)": 3536,
+        "CUHK-SLCO (words)": 453,
+        "HKSD Daily": 2349,
+        "CUHK-SLCO (sentences)": 108,
+        "Silence Daily": 74,
+        "WeTV AngelHKSL": 47
+      }
+    }
+  ],
+  "runs": [
+    {
+      "stage": "1C",
+      "model": "MotionVAE",
+      "platform": "spark",
+      "pool": "1C",
+      "steps": 30000,
+      "batch": 32,
+      "seconds": 4693.6,
+      "usd_cents": 0
+    },
+    {
+      "stage": "1C",
+      "model": "CFM DiT",
+      "platform": "spark",
+      "pool": "1C",
+      "steps": 40000,
+      "batch": 32,
+      "seconds": 62011.8,
+      "usd_cents": 0
+    },
+    {
+      "stage": "2A",
+      "model": "CFM DiT",
+      "platform": "runpod",
+      "pool": "2A",
+      "steps": 35000,
+      "batch": 64,
+      "seconds": 19868,
+      "usd_cents": 2670,
+      "start": "2026-12-08T08:54:07Z",
+      "end": "2026-12-08T14:25:15Z"
+    },
+    {
+      "stage": "2B",
+      "model": "CFM DiT",
+      "platform": "runpod",
+      "pool": "2B",
+      "steps": [
+        15000,
+        6500
+      ],
+      "batch": [
+        64,
+        256
+      ],
+      "seconds": 17283,
+      "usd_cents": 2109,
+      "start": "2026-12-08T23:37:37Z",
+      "end": "2026-12-09T04:25:40Z",
+      "note": "First segment logged 16,483 steps. Restarted at 15,000 for 6,500 more. Elapsed time includes discarded steps."
+    },
+    {
+      "stage": "P2",
+      "model": "CFM DiT",
+      "platform": "runpod",
+      "pool": "P2/P1",
+      "steps": 8000,
+      "batch": 128,
+      "seconds": 3515,
+      "usd_cents": 537,
+      "start": "2026-12-09T07:44:21Z",
+      "end": "2026-12-09T08:42:56Z"
+    },
+    {
+      "stage": "P1",
+      "model": "CFM DiT",
+      "platform": "runpod",
+      "pool": "P2/P1",
+      "steps": 5000,
+      "batch": 128,
+      "seconds": 1849,
+      "usd_cents": 267,
+      "start": "2026-12-09T10:52:19Z",
+      "end": "2026-12-09T11:23:08Z"
+    },
+    {
+      "stage": "3",
+      "model": "CFM DiT",
+      "platform": "runpod",
+      "pool": "3",
+      "steps": 10000,
+      "batch": 128,
+      "seconds": 5337,
+      "usd_cents": 654,
+      "start": "2026-12-09T21:38:22Z",
+      "end": "2026-12-09T23:07:19Z",
+      "hourly_usd_cents": 269,
+      "training_window_estimate_usd_cents": 399,
+      "note": "The training-window estimate is included in the session spend. The rate is the one recorded for Phase 3."
+    }
+  ],
+  "totals": {
+    "spark": {
+      "seconds": 66705.4,
+      "usd_cents": 0
+    },
+    "runpod": {
+      "seconds": 47852,
+      "usd_cents": 6237
+    }
+  }
+}

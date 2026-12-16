@@ -23,7 +23,6 @@ html[data-theme="ink"] .od { --ocean:#7ad9c5; }
 .od .prose h2 time { color:var(--ocean); font:550 .85rem/1.5 var(--mono); white-space:nowrap; letter-spacing:.035em; text-transform:uppercase; }
 .od .prose blockquote { font:550 1.1em/1.6 var(--sans); color:var(--ink); margin:1.1em 0; border-left:2px solid var(--ocean); padding:.08em 0 .08em 1em; }
 .od .prose blockquote p { margin:0; }
-.od [id] { scroll-margin-top:88px; }
 .od .prose a:not(.od-photo) { text-decoration-thickness:1px; text-underline-offset:3px; }
 .od .prose :is(figure, .od-compare, details) { margin:1.25rem 0 1.7rem; }
 .od .prose figcaption { margin:.65rem 0 0; font-size:.85em; line-height:1.55; text-wrap:pretty; }
@@ -138,6 +137,53 @@ html[data-theme="ink"] .od { --ocean:#7ad9c5; }
 .od .prose .od-note { padding-top:1rem; border-top:1px solid var(--line); }
 .od:lang(zh-HK) .prose .od-notes p { line-height:1.8; }
 .od:lang(zh-HK) .od-kicker { letter-spacing:.01em; font-family:var(--sans); font-size:.86rem; }
+
+/* GPU time and rental spend cover different intervals. */
+.od .od-compute {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1rem; margin:1.25em 0 .8rem; padding:1rem 0;
+  border-block:1px solid var(--line);
+  font-size:.92rem; line-height:1.5;
+  font-variant-numeric:tabular-nums;
+}
+.od-compute > div + div { border-left:1px solid var(--line); padding-left:1.15rem; }
+.od-compute dt { font-weight:600; color:var(--ink); }
+.od-compute dd { margin:0; color:var(--muted); }
+.od .od-compute strong { display:block; font:600 clamp(1.3rem,3vw,1.8rem)/1.4 var(--sans); color:var(--ocean); margin:.2rem 0; }
+.od .prose :is(.od-runs,.od-pools) :is(td,th) {
+  text-align:right; white-space:nowrap; vertical-align:middle; padding:9px 8px;
+}
+.od .prose :is(.od-runs,.od-pools) tr th:first-child { text-align:left; }
+.od .prose :is(.od-runs,.od-pools) tbody th { font-weight:500; font-size:inherit; background:var(--paper); }
+.od .prose :is(.od-runs,.od-pools) tbody + tbody tr:first-child > * { border-top:2px solid var(--line-strong); }
+.od .prose .od-pools tfoot th { background:transparent; font-size:inherit; }
+.od .prose .od-pools tfoot tr:first-child > * { color:var(--ocean); font-weight:600; background:var(--tint); }
+.od-runs small { display:none; }
+@media (max-width:680px) {
+  .od-runs :is(th,td):is(:nth-child(2),:nth-child(4)), .od-runs th:last-child span { display:none; }
+  .od-runs small { display:block; font-size:.73rem; color:var(--muted); font-weight:400; line-height:1.45; }
+  .od-runs th:last-child small { color:inherit; font:inherit; }
+  .od .prose .od-runs tbody th { font-size:.81rem; }
+  .od .prose .od-runs :is(th,td):first-child { padding-left:2px; }
+  .od .prose .od-runs :is(th,td):last-child { padding-right:2px; }
+  .od .od-compute { gap:.6rem; font-size:.82rem; }
+  .od .od-compute > div + div { padding-left:.7rem; }
+  .od .prose :is(.od-runs,.od-pools) :is(td,th) { padding:8px 6px; font-size:.81rem; }
+  .od .prose :is(.od-runs,.od-pools) tr th:first-child {
+    position:sticky; left:0; box-shadow:1px 0 0 var(--line);
+  }
+  .od .prose .od-pools tr th:first-child { white-space:normal; min-width:6.5rem; max-width:8rem; overflow-wrap:anywhere; }
+  .od .prose .od-pools tfoot tr th:first-child { background:var(--paper); }
+}
+@media (max-width:390px) {
+  .od .prose .od-runs tr :is(td,th) { padding-inline:3px; font-size:.765rem; }
+  .od .od-compute strong { font-size:clamp(1rem,5.1vw,1.25rem); }
+  .od .od-compute dt { font-size:.76rem; }
+}
+@media print {
+  .od .prose :is(.od-runs,.od-pools) tr :is(th,td) { font-size:8pt; white-space:normal; padding:4px; }
+}
 
 /* Training figures, data tables and dated records */
 .od .prose :not(pre) > code { overflow-wrap:anywhere; white-space:normal; }
