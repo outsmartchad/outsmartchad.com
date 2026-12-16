@@ -135,11 +135,11 @@ const pdf = '/cv/Vincent-So-CV.pdf';
     <section class="cv-section" aria-labelledby="cv-education">
       <h2 id="cv-education" class="cv-section__heading">Education</h2>
       <div class="cv-entries">
-        {CV.education.map(({ school, degree, year }) => (
+        {CV.education.map(({ school, degree, period }) => (
           <article>
             <div class="cv-entry__top">
               <h3 class="cv-entry__role">{school}</h3>
-              <time class="cv-entry__period" datetime={year}>{year}</time>
+              <span class="cv-entry__period">{period}</span>
             </div>
             <p class="cv-entry__desc">{degree}</p>
           </article>

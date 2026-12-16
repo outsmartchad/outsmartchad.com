@@ -101,8 +101,8 @@ export const CV = {
   ] as CvSkillGroup[],
   languages: 'English · Cantonese (native) · Chinese',
   education: [
-    { school: 'City University of Hong Kong', degree: 'BSc in Computer Science', year: '2025' },
-    { school: 'Hong Kong Community College', degree: 'Associate in Information Technology', year: '2023' },
+    { school: 'City University of Hong Kong', degree: 'BSc in Computer Science', period: 'Sep 2023 – Jun 2025' },
+    { school: 'Hong Kong Community College', degree: 'Associate in Information Technology', period: 'Sep 2021 – Jun 2023' },
   ],
   note: 'Open to collaborations in local AI, sign language tech, and software engineering.',
 };
