@@ -1,7 +1,7 @@
 ---
-title: "用 DGX Spark 跑 OpenDeaf"
+title: "OpenDeaf：將文字和語音轉成任何一種 3D 手語的基礎模型"
 date: "2026-12-15"
-summary: "我輸入「我想食豆腐花」，看看 3D 虛擬人怎樣用香港手語表達。三段示範都在 DGX Spark 本機運行。"
+summary: "「我想食豆腐花」用香港手語怎樣表達？我用 DGX Spark 和 RunPod 訓練動作模型，再在 Spark 本機跑這三段示範。"
 category: "research"
 tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "Blender"]
 pinned: true
@@ -370,6 +370,12 @@ Apple Vision 以每秒 25 格處理 70,200 格影像，另以每秒四次讀取 
 
 第三階段用了 18,435 段訓練片。[Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B) 讀文字，約 3,100 萬參數的 CFM DiT 生成動作，再由 MotionVAE 解碼成關節旋轉和表情。
 
+<h3 id="training-hardware">兩部機各自跑了甚麼？</h3>
+
+我在家裏的 **NVIDIA DGX Spark（GB10）** 上訓練了六分支 MotionVAE 和 1C 階段的動作生成器。到 2A 階段，我在 **RunPod** 租了一張 **[NVIDIA RTX PRO 6000 Blackwell Server Edition](https://www.nvidia.com/en-us/data-center/rtx-pro-6000-blackwell-server-edition/)（96 GB）**，固定 MotionVAE 的權重，從頭訓練新的動作生成器。
+
+RunPod 的日誌記錄了 2A、2B、詞彙訓練（P2）、姿勢提示（P1）和第三階段。第三階段每批 **128 個例子**，共更新 **10,000 步**。[各階段的訓練資料比例有甚麼變化？](#sampling)
+
 <details class="od-notes" id="train-cfm">
 <summary>動作生成器怎樣訓練？Qwen3-4B 和 CFM DiT</summary>
 
@@ -396,7 +402,7 @@ Apple Vision 以每秒 25 格處理 70,200 格影像，另以每秒四次讀取 
 
 訓練期間另計姿勢幾何、時長誤差和字幕錯配損失。部分批次會提供目標動作中的局部姿勢，並關掉錯配項。第三階段抽中這類批次的機率為 0.55。獨立檢索測試中，生成器沒有參考姿勢可用。
 
-第三階段每步 128 個例子，共更新 **10,000 步**。之後另行蒸餾 Shortcut，更新了 1,200 步。[兩個模型都只准走四步，結果如何？](#shortcut)
+之後我另行蒸餾 Shortcut，更新了 1,200 步。[兩個模型都只准走四步，結果如何？](#shortcut)
 
 <p class="od-return"><a href="#stack">↑ 回到模型流程圖</a></p>
 </details>
@@ -428,7 +434,7 @@ Apple Vision 以每秒 25 格處理 70,200 格影像，另以每秒四次讀取 
 
 <h3 id="sampling">六段訓練的抽樣比例</h3>
 
-2A 階段從頭訓練生成器，跑了 35,000 步。2B 從第 15,000 步的存檔接續，再跑 6,500 步。先做詞彙訓練（P2），再加入姿勢提示（P1）。沿途用的都是同一個 1C 版 MotionVAE。
+2A 階段跑了 35,000 步。到 2B，我從第 15,000 步的存檔接續，把每批例子由 **64 個增至 256 個**，再跑 6,500 步。這六段訓練沿用同一個 1C 版 MotionVAE，權重一直固定。
 
 以下是日誌內的抽樣百分比，已四捨五入。2B 首段只計至後來接續使用的第 15,000 步。
 

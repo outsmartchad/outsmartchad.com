@@ -48,8 +48,9 @@ const folder = '/videos/opendeaf';
   </div>
   <figcaption id="what-is-running">
     {chinese
-      ? '三段動作都在 NVIDIA DGX Spark 本機生成，畫面下方是我輸入的粵語。'
-      : 'I ran these three Cantonese prompts locally on an NVIDIA DGX Spark. Each video shows the text I typed.'}
+      ? '我希望把 OpenSign 訓練成能處理不同手語的基礎模型，讓人可以打字或說話。我先從香港手語做起。三段示範都用我打的粵語文字，在 NVIDIA DGX Spark 本機生成動作。'
+      : 'I want OpenSign to turn text or speech into 3D signing in any sign language. I’m starting with Hong Kong Sign Language. For these three demos, I typed the Cantonese shown on screen. My NVIDIA DGX Spark generated the motion locally.'}
+    <a class="editorial-link" href="#training-hardware">{chinese ? 'DGX Spark 和 RunPod 怎樣分工？' : 'How I split training between the Spark and RunPod'}</a>
     <span class="family-note">{chinese
       ? '我把示範給爸爸看過。他是聾人，用香港手語已有三四十年。我們還未正式測試遮住字幕後，觀眾能從動作看懂多少。'
       : 'I showed the demo to my dad. He’s Deaf and has used Hong Kong Sign Language for 30 to 40 years. We haven’t run a formal test of what viewers understand with the captions hidden.'}</span>
