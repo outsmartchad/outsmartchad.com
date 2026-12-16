@@ -48,8 +48,11 @@ const folder = '/videos/opendeaf';
   </div>
   <figcaption id="what-is-running">
     {chinese
-      ? '三段動作都在 NVIDIA DGX Spark 本機生成。片底是輸入的粵語。遮住字幕後，香港手語使用者能看懂多少，還未測過。'
-      : 'I ran these three Cantonese prompts locally on an NVIDIA DGX Spark. The videos show the input text. We haven’t yet tested what Deaf Hong Kong Sign Language users understand with the captions hidden.'}
+      ? '三段動作都在 NVIDIA DGX Spark 本機生成，畫面下方是我輸入的粵語。'
+      : 'I ran these three Cantonese prompts locally on an NVIDIA DGX Spark. Each video shows the text I typed.'}
+    <span class="family-note">{chinese
+      ? '我把示範給爸爸看過。他是聾人，用香港手語已有三四十年。我們還未正式測試遮住字幕後，觀眾能從動作看懂多少。'
+      : 'I showed the demo to my dad. He’s Deaf and has used Hong Kong Sign Language for 30 to 40 years. We haven’t run a formal test of what viewers understand with the captions hidden.'}</span>
   </figcaption>
 </figure>
 
@@ -150,6 +153,7 @@ const folder = '/videos/opendeaf';
   .film video, button, input { cursor: pointer; }
   .film p { font: 540 .9rem/1.4 var(--sans); margin: 1px 0 0; color:var(--ink); text-wrap: balance; }
   .spark figcaption { margin: 18px 0 0; font-size: 1rem; line-height: 1.65; color:var(--ink-soft); text-wrap: pretty; }
+  .family-note { display: block; margin-top: .55em; }
   .picker, .transport { display: none; }
   .ready .transport { display: flex; align-items:center; margin: 0 -5px; }
   .transport input { min-width:0; width:100%; margin:0 6px; height:38px; appearance:none; background:transparent; accent-color:var(--ocean); }
