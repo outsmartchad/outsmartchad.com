@@ -1,0 +1,125 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { CV } from '@/data/cv';
+import { SITE } from '@/config/site';
+---
+
+<BaseLayout
+  title="Extended profile"
+  description="Curriculum Vitae of Vincent So (outsmartchad) — independent systems builder, cofounder of 321GoShoot, local AI silicon researcher, and open-source contributor."
+>
+  <div class="reading-shell">
+    <header class="page-intro reveal">
+      <div class="cv-header-bar">
+        <div>
+          <p class="kicker">
+            <span>Extended profile</span>
+          </p>
+          <h1 class="display-title page-intro__title">{CV.name}</h1>
+          <p style="margin:0;font:400 13px/1.6 var(--mono);color:var(--muted);">
+            @{CV.handle} · {CV.location} · {SITE.domain}
+          </p>
+        </div>
+        <a class="editorial-link no-print" href="/cv/">← One-page CV</a>
+      </div>
+
+      <p class="page-intro__lead" style="margin-top:24px;">
+        {CV.statement}
+      </p>
+    </header>
+
+    <section class="cv-section" aria-labelledby="cv-practice">
+      <h2 id="cv-practice" class="cv-section__heading">Experience</h2>
+      <div class="cv-entries">
+        {CV.practice.map((item) => (
+          <article>
+            <div class="cv-entry__top">
+              <h3 class="cv-entry__role">
+                {item.href ? (
+                  <a class="editorial-link" href={item.href} target="_blank" rel="noopener noreferrer">
+                    {item.role}
+                  </a>
+                ) : (
+                  item.role
+                )}
+              </h3>
+              <span class="cv-entry__period">{item.period}</span>
+            </div>
+            <p class="cv-entry__org">{item.org}</p>
+            <p class="cv-entry__desc">{item.summary}</p>
+            {item.pressHref && (
+              <p class="cv-entry__desc" style="margin-top:6px;">
+                <a class="editorial-link" href={item.pressHref} target="_blank" rel="noopener noreferrer">
+                  {item.pressLabel ?? 'Press'} ↗
+                </a>
+              </p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-selected">
+      <h2 id="cv-selected" class="cv-section__heading">Selected Projects</h2>
+      <div class="cv-entries">
+        {CV.selectedProjects.map((item) => (
+          <article>
+            <div class="cv-entry__top">
+              <h3 class="cv-entry__role">
+                {item.href ? (
+                  <a class="editorial-link" href={item.href} target="_blank" rel="noopener noreferrer">
+                    {item.role} ↗
+                  </a>
+                ) : (
+                  item.role
+                )}
+              </h3>
+              <span class="cv-entry__period">{item.period}</span>
+            </div>
+            <p class="cv-entry__org">{item.org}</p>
+            <p class="cv-entry__desc">{item.summary}</p>
+            {item.pressHref && (
+              <p class="cv-entry__desc" style="margin-top:6px;">
+                <a class="editorial-link" href={item.pressHref} target="_blank" rel="noopener noreferrer">
+                  {item.pressLabel ?? 'Press'} ↗
+                </a>
+              </p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-craft">
+      <h2 id="cv-craft" class="cv-section__heading">Skills</h2>
+      <div class="cv-skills-grid">
+        {CV.skills.map((group) => (
+          <div class="cv-skill-group">
+            <h3>{group.label}</h3>
+            <p>{group.items}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-languages">
+      <h2 id="cv-languages" class="cv-section__heading">Languages &amp; Contact</h2>
+      <div class="cv-entries" style="gap:14px;">
+        <p class="cv-entry__desc">{CV.languages}</p>
+        <p class="cv-entry__desc">
+          {SITE.social.map((s, idx) => (
+            <>
+              <a class="editorial-link" href={s.href} target="_blank" rel="noopener noreferrer">
+                {s.label} ({s.handle})
+              </a>
+              {idx < SITE.social.length - 1 ? ' · ' : ''}
+            </>
+          ))}
+        </p>
+        <p style="margin:6px 0 0;font:400 14.5px/1.65 var(--sans);color:var(--muted);">
+          {CV.note}
+        </p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
