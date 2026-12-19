@@ -25,7 +25,7 @@ In Hong Kong Sign Language (Sze, 2022), those two sentences do not merely swap o
 
 To solve this cleanly for both everyday mobile users and high-stakes institutional documents, we introduce the **OpenDeaf1** family — a decoupled **Semantic Planner (Thinker) + 4-Step Flow-Matching 3D Motion Generator (Talker)** trained and verified end-to-end on a single desktop **NVIDIA DGX Spark**.
 
-> **Project & Open Weights (Apache-2.0):** Visit **[opendeaf.ai](https://opendeaf.ai/)** for interactive 3D demos, our [Data &amp; Ethics Charter](https://opendeaf.ai/charter/), and [Deaf Blind Evaluation](https://opendeaf.ai/eval/) · Download all 5 open-weights models on **[Hugging Face (`OpenDeaf`)](https://huggingface.co/OpenDeaf)**.
+> **Project & Open Weights (Apache-2.0):** Visit **[opendeaf.ai](https://opendeaf.ai/)** for interactive 3D demos, our [Data &amp; Ethics Charter](https://opendeaf.ai/charter/), and [Deaf Blind Evaluation](https://opendeaf.ai/eval/) · Download all 5 open-weights models on **[Hugging Face (`OpenDeaf`)](https://huggingface.co/OpenDeaf)** · Follow **[GitHub (`OpenDeaf`)](https://github.com/OpenDeaf)**.
 
 ### Key Highlights
 

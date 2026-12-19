@@ -20,7 +20,7 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
 
 為了同時滿足日常行動通訊與高風險機構文件的需求，我們推出 **OpenDeaf1** 模型家族——將**語義規劃器（Thinker）**與 **4 步流匹配 3D 動作生成器（Talker）**解耦設計，並於單台桌上型 **NVIDIA DGX Spark** 完成端到端訓練與驗證。
 
-> **官方網站與開源權重（Apache-2.0）：** 前往 **[opendeaf.ai](https://opendeaf.ai/zh-tw/)** 體驗互動 3D 示範、查閱 [資料與倫理憲章](https://opendeaf.ai/charter/) 與 [聾人盲測入口](https://opendeaf.ai/eval/) · 於 **[Hugging Face（`OpenDeaf`）](https://huggingface.co/OpenDeaf)** 免費下載全系列 5 個開源模型。
+> **官方網站與開源權重（Apache-2.0）：** 前往 **[opendeaf.ai](https://opendeaf.ai/zh-tw/)** 體驗互動 3D 示範、查閱 [資料與倫理憲章](https://opendeaf.ai/charter/) 與 [聾人盲測入口](https://opendeaf.ai/eval/) · 於 **[Hugging Face（`OpenDeaf`）](https://huggingface.co/OpenDeaf)** 下載全系列 5 個開源模型 · 追蹤 **[GitHub（`OpenDeaf`）](https://github.com/OpenDeaf)**。
 
 ### 核心亮點
 
