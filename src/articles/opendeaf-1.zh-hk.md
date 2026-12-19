@@ -20,6 +20,8 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
 
 為了同時滿足日常行動通訊與高風險機構文件的需求，我們推出 **OpenDeaf1** 模型家族——將**語義規劃器（Thinker）**與 **4 步流匹配 3D 動作生成器（Talker）**解耦設計，並於單台桌上型 **NVIDIA DGX Spark** 完成端到端訓練與驗證。
 
+> **官方網站與開源權重（Apache-2.0）：** 前往 **[opendeaf.ai](https://opendeaf.ai/zh-tw/)** 體驗互動 3D 示範、查閱 [資料與倫理憲章](https://opendeaf.ai/charter/) 與 [聾人盲測入口](https://opendeaf.ai/eval/) · 於 **[Hugging Face（`OpenDeaf`）](https://huggingface.co/OpenDeaf)** 免費下載全系列 5 個開源模型。
+
 ### 核心亮點
 
 - **同一詞表、兩級部署的開源家族：** 三個尺寸的語義規劃器（`0.8B`、`4B`、`35B-A3B`）共享完全一致的 **248,077 詞表**，讓單台工作站旗艦模型可直接無縫蒸餾至飛航模式手機模型。
@@ -32,11 +34,11 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
 
 | 模型 | 定位 | 活躍／總參數量 | 目標硬體 | 封裝體積 | 實測延遲 | 主要應用場景 |
 | --- | --- | --- | --- | ---: | ---: | --- |
-| **`OpenDeaf1-0.8B`** *(v1 / v2)* | 端側全離線一體版 | 0.8B + 42M 動作 | iPhone / Mac（MLX + CoreML） | **588 MB** | **約 85 ms**（離線） | 地鐵／飛航模式日常通訊 |
-| **`OpenDeaf1-4B`** | 線上即時串流版 | 4.0B + 42M 動作 | 消費級 GPU / DGX Spark | **約 2.5 GB** *(Q4)* | **59 ms** 連線 · **110 ms** 首幀 | 即時語音與手機端串流 |
-| **`OpenDeaf1-35B-A3B` Pro** | 旗艦語篇翻譯引擎 | 3B 活躍 / 35B MoE + 42M | 單台 DGX Spark / 工作站 | **約 20 GB** *(Q4)* · **106 GB** *(BF16)* | **36.5 ms** 動作生成 | 官方 PDF、新聞室、醫院、蒸餾教師 |
+| **[`OpenDeaf1-0.8B`](https://huggingface.co/OpenDeaf/OpenDeaf1-0.8B)** *(v1 / v2)* | 端側全離線一體版 | 0.8B + 42M 動作 | iPhone / Mac（MLX + CoreML） | **588 MB** | **約 85 ms**（離線） | 地鐵／飛航模式日常通訊 |
+| **[`OpenDeaf1-4B`](https://huggingface.co/OpenDeaf/OpenDeaf1-4B)** | 線上即時串流版 | 4.0B + 42M 動作 | 消費級 GPU / DGX Spark | **約 2.5 GB** *(Q4)* | **59 ms** 連線 · **110 ms** 首幀 | 即時語音與手機端串流 |
+| **[`OpenDeaf1-35B-A3B` Pro](https://huggingface.co/OpenDeaf/OpenDeaf1-35B-A3B-Pro)** | 旗艦語篇翻譯引擎 | 3B 活躍 / 35B MoE + 42M | 單台 DGX Spark / 工作站 | **約 20 GB** *(Q4)* · **106 GB** *(BF16)* | **36.5 ms** 動作生成 | 官方 PDF、新聞室、醫院、蒸餾教師 |
 
-*（若想檢視早期 3D 示範影片、骨架建模過程與按日整理的實驗紀錄，請參閱配套的 [OpenDeaf 開發日誌](/writing/2026-12-15-opendeaf/zh-hk/)。）*
+*（獨立 Apache-2.0 3D 動作權重：[`OpenDeaf1-Motion-32M-Fast`](https://huggingface.co/OpenDeaf/OpenDeaf1-Motion-32M-Fast) · [`OpenDeaf1-VAE-10M`](https://huggingface.co/OpenDeaf/OpenDeaf1-VAE-10M)。若想檢視早期 3D 示範影片、骨架建模過程與按日整理的實驗紀錄，請參閱配套的 [OpenDeaf 開發日誌](/writing/2026-12-15-opendeaf/zh-hk/)。）*
 
 ---
 
@@ -294,7 +296,7 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
 1. **隱私：** 公立醫院、銀行與政府部門絕不能把市民病歷或機密通告送上不透明的外部閉源雲端。能 100% 離線部署在機構內部伺服器或聾人手機本機的開源權重，才是架構級的根本解法。
 2. **公共問責：** 當輔助系統反轉了一句否定或少掉藥物劑量裡的一個零，聾人社群有權檢視分句規劃、原文溯源與冷凍基準失誤紀錄，而不是被迫信任黑盒子。
 
-這也是我們籌備 **`opendeaf.ai`** 的核心原則：個人／家庭離線 App 與開源權重**永久免費**；由工作站託管 **`OpenDeaf1-35B-A3B` Pro** 提供開發者與媒體自助 API；並與醫院、學校及廣播機構合作推進完全離線的內網部署。
+這也是 **[opendeaf.ai](https://opendeaf.ai/zh-tw/)** 的核心原則：個人／家庭離線 App 與 **[Hugging Face](https://huggingface.co/OpenDeaf)** 開源權重**永久免費**；由工作站託管 **`OpenDeaf1-35B-A3B` Pro** 提供開發者與媒體自助 API；並與醫院、學校及廣播機構合作推進完全離線的內網部署。
 
 ### 誠實局限：我們還*沒有*證明的事
 
@@ -306,7 +308,7 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
 
 自動化關節誤差（MPJPE）、檢索 R@1 與冷凍語義 F1 證明我們的工程閉環真實有效且正在快速進步。**但它們絕不等同於香港原生聾人手語使用者在沒有字幕的情況下，覺得動作自然、文化道地且清晰易讀。** 在獲得香港聾人手語使用者與註冊香港手語傳譯員正式盲測、批評與共同設計之前，**OpenDeaf 將始終清楚標示為研究與輔助預覽，在醫療、法律與緊急場合永遠不能取代合格真人傳譯員。**
 
-如果你是香港聾人朋友、註冊香港手語傳譯員、聾人組織、無障礙研究者或機器學習工程師，歡迎隨時測試我們的模型並坦白指出哪裡還做得不夠好——開源無障礙基礎建設唯有與真正使用它的人一同打造，才真正有意義。
+如果你是香港聾人朋友、註冊香港手語傳譯員、聾人組織、無障礙研究者或機器學習工程師，歡迎前往 **[opendeaf.ai](https://opendeaf.ai/zh-tw/)**、查閱我們的 [資料與倫理憲章](https://opendeaf.ai/charter/)，或直接參與 [聾人盲測評估](https://opendeaf.ai/eval/)，坦白指出哪裡還做得不夠好——開源無障礙基礎建設唯有與真正使用它的人一同打造，才真正有意義。
 
 ---
 

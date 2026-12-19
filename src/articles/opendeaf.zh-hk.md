@@ -8,6 +8,8 @@ pinned: false
 draft: false
 ---
 
+> **最新版本：** 前往 **[opendeaf.ai](https://opendeaf.ai/zh-tw/)**、於 **[Hugging Face（`OpenDeaf`）](https://huggingface.co/OpenDeaf)** 下載開源 **OpenDeaf1** 模型家族，或閱讀 [12 月 19 日 OpenDeaf1 旗艦發布文章](/writing/2026-12-19-opendeaf1-two-tier-sign-language/zh-hk/)。
+
 <h2 id="dinner-reading"><time datetime="2026-12-15">12 月 15 日</time><span>晚飯幾點？</span></h2>
 
 我把兩句約食飯的說話交給粵語模型。第一句叫我七點返屋企。留意它在「**七點**」上面寫了甚麼。

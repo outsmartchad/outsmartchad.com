@@ -25,6 +25,8 @@ In Hong Kong Sign Language (Sze, 2022), those two sentences do not merely swap o
 
 To solve this cleanly for both everyday mobile users and high-stakes institutional documents, we introduce the **OpenDeaf1** family — a decoupled **Semantic Planner (Thinker) + 4-Step Flow-Matching 3D Motion Generator (Talker)** trained and verified end-to-end on a single desktop **NVIDIA DGX Spark**.
 
+> **Project & Open Weights (Apache-2.0):** Visit **[opendeaf.ai](https://opendeaf.ai/)** for interactive 3D demos, our [Data &amp; Ethics Charter](https://opendeaf.ai/charter/), and [Deaf Blind Evaluation](https://opendeaf.ai/eval/) · Download all 5 open-weights models on **[Hugging Face (`OpenDeaf`)](https://huggingface.co/OpenDeaf)**.
+
 ### Key Highlights
 
 - **One open family across two deployment tiers:** All three planners (`0.8B`, `4B`, `35B-A3B`) share an identical **248,077-token vocabulary**, allowing seamless knowledge distillation from a single-workstation flagship down to an airplane-mode phone.
@@ -37,11 +39,11 @@ To solve this cleanly for both everyday mobile users and high-stakes institution
 
 | Model | Role | Active / Total Params | Target Hardware | Package Size | Measured Latency | Primary Use Case |
 | --- | --- | --- | --- | ---: | ---: | --- |
-| **`OpenDeaf1-0.8B`** *(v1 / v2)* | Offline Edge All-in-One | 0.8B + 42M motion | iPhone / Mac (MLX + CoreML) | **588 MB** | **~85 ms** (offline) | Subway / airplane-mode daily communication |
-| **`OpenDeaf1-4B`** | Real-Time Live Bridge | 4.0B + 42M motion | Consumer GPU / DGX Spark | **~2.5 GB** *(Q4)* | **59 ms** ping · **110 ms** TTFT | Live speech & mobile companion streaming |
-| **`OpenDeaf1-35B-A3B` Pro** | Flagship Discourse Engine | 3B active / 35B MoE + 42M | Single DGX Spark / Workstation | **~20 GB** *(Q4)* · **106 GB** *(BF16)* | **36.5 ms** motion | Official PDFs, newsrooms, hospitals, teacher distillation |
+| **[`OpenDeaf1-0.8B`](https://huggingface.co/OpenDeaf/OpenDeaf1-0.8B)** *(v1 / v2)* | Offline Edge All-in-One | 0.8B + 42M motion | iPhone / Mac (MLX + CoreML) | **588 MB** | **~85 ms** (offline) | Subway / airplane-mode daily communication |
+| **[`OpenDeaf1-4B`](https://huggingface.co/OpenDeaf/OpenDeaf1-4B)** | Real-Time Live Bridge | 4.0B + 42M motion | Consumer GPU / DGX Spark | **~2.5 GB** *(Q4)* | **59 ms** ping · **110 ms** TTFT | Live speech & mobile companion streaming |
+| **[`OpenDeaf1-35B-A3B` Pro](https://huggingface.co/OpenDeaf/OpenDeaf1-35B-A3B-Pro)** | Flagship Discourse Engine | 3B active / 35B MoE + 42M | Single DGX Spark / Workstation | **~20 GB** *(Q4)* · **106 GB** *(BF16)* | **36.5 ms** motion | Official PDFs, newsrooms, hospitals, teacher distillation |
 
-*(Looking for early motion demos, rigging logs, and our chronological build notes? See the companion [OpenDeaf Build Log](/writing/2026-12-15-opendeaf/).)*
+*(Standalone Apache-2.0 3D motion checkpoints: [`OpenDeaf1-Motion-32M-Fast`](https://huggingface.co/OpenDeaf/OpenDeaf1-Motion-32M-Fast) · [`OpenDeaf1-VAE-10M`](https://huggingface.co/OpenDeaf/OpenDeaf1-VAE-10M). Looking for early motion demos, rigging logs, and our chronological build notes? See the companion [OpenDeaf Build Log](/writing/2026-12-15-opendeaf/).)*
 
 ---
 
@@ -299,7 +301,7 @@ Closed cloud signing APIs can render impressive promotional videos, but public a
 1. **Privacy:** Public hospitals, banks, and government bureaus cannot ship citizen medical records or confidential notices to an opaque third-party cloud. Open weights running air-gapped inside an institution’s own server — or offline on a Deaf user’s phone — solve privacy at the architecture level.
 2. **Public Accountability:** When an assistive system reverses a negation or drops a zero on a medication dose, Deaf communities have the right to inspect the clause plan, source span, and benchmark failure modes rather than trust a black box.
 
-That principle guides how we are preparing **`opendeaf.ai`**: keeping offline personal/family apps and open model weights **free forever**, offering self-serve hosted API access to **`OpenDeaf1-35B-A3B` Pro** for developers and media creators, and partnering with hospitals, schools, and broadcasters on air-gapped deployments.
+That principle guides **[opendeaf.ai](https://opendeaf.ai/)**: keeping offline personal/family apps and open model weights on **[Hugging Face](https://huggingface.co/OpenDeaf)** **free forever**, offering self-serve hosted API access to **`OpenDeaf1-35B-A3B` Pro** for developers and media creators, and partnering with hospitals, schools, and broadcasters on air-gapped deployments.
 
 ### Honest Limitations: What We Have *Not* Proven Yet
 
@@ -311,7 +313,7 @@ Every single evaluation artifact in our repository carries an explicit metadata 
 
 Automated joint error (MPJPE), retrieval R@1, and frozen semantic F1 prove that our engineering loop is real and improving quickly. **They do not prove that native Hong Kong Deaf signers find the signing natural, culturally faithful, and effortless to read without captions.** Until Hong Kong Deaf signers and certified HKSL interpreters formally evaluate, critique, and co-design these models directly, **OpenDeaf remains clearly labelled as a research and assistive preview — never a substitute for qualified human interpreters in medical, legal, or emergency settings.**
 
-If you are a Hong Kong Deaf signer, certified HKSL interpreter, Deaf NGO, accessibility researcher, or ML engineer who wants to test our models and tell us honestly what is still broken, reach out — open accessibility infrastructure only succeeds when it is built *with* the community it serves.
+If you are a Hong Kong Deaf signer, certified HKSL interpreter, Deaf NGO, accessibility researcher, or ML engineer who wants to test our models and tell us honestly what is still broken, visit **[opendeaf.ai](https://opendeaf.ai/)**, review our [Data &amp; Ethics Charter](https://opendeaf.ai/charter/), or join the [Blind Evaluation Portal](https://opendeaf.ai/eval/) — open accessibility infrastructure only succeeds when it is built *with* the community it serves.
 
 ---
 
