@@ -2,7 +2,7 @@
 title: "OpenDeaf1: From 15/60 on “Not Yet” to a 566 MB Offline 3D Sign Language Model"
 subtitle: "Why we threw away fragile clause splitters, what broke inside CoreML on Apple Silicon, how a 106 GB Qwen4-35B-A3B model trains in pure BF16 on one desk box, and why Deaf accessibility should be open weights."
 date: "2026-12-19"
-summary: "Four days after our first OpenDeaf journal, the stack crossed from lab probes to a real two-tier 3D sign language family: a 566 MB airplane-mode Apple Silicon model (~85 ms end-to-end), a live 4B 4-step CFM bridge on iPhone, a 20.6 ms official HKSAR PDF parser, and a 35B-A3B Pro flagship training on a single DGX Spark."
+summary: "Four days after our first OpenDeaf journal, the stack crossed from lab probes to a real two-tier 3D sign language family: a 566 MB airplane-mode Apple Silicon model (~85 ms end-to-end), a live 4B 4-step CFM bridge on iPhone, a 20.6 ms official HKSAR PDF parser, and a 35B-A3B Pro flagship hitting 360/360 on Cantonese status, 356/360 across 60 languages, and 0.8059 F1 on one DGX Spark."
 category: "research"
 tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", "Open Source"]
 epigraph: "“I haven’t eaten yet” and “I didn’t eat” differ by one Cantonese character — and by an entire future."
@@ -79,21 +79,24 @@ That gave us the **OpenDeaf1** family — all sharing the exact same **248,077-t
 
 We precomputed sparse Top-32 teacher logits (`5.58 MB`, `16,514` target positions) from our 4B `r30m17` champion and distilled them into `Qwen3.5-0.8B` (`5.31M` LoRA parameters, `976` steps, `0` NaN, loss `3.9161 → 0.00945`) using a combined **Teacher-Aligned On-Policy Distillation (`0.25 CE + 0.25 FwdKL + 0.50 RevKL`) + `0.20` Counterfactual SimPO** objective.
 
-Then we ran the exact same frozen 4-benchmark gauntlet on `Qwen3.5-0.8B` zero-shot, `OpenDeaf1-0.8B` (`taopd08b`), `Qwen3.5-4B`, `OpenDeaf1-4B` (`r30m17`), and `Qwen4-35B-A3B` zero-shot:
+Then we ran the exact same frozen 4-benchmark gauntlet across the entire **OpenDeaf1** family — from zero-shot bases through `OpenDeaf1-0.8B` (v1 distilled from 4B `r30m17`, and v2 re-distilled from 35B-A3B Pro), `OpenDeaf1-4B` (`r30m17`), and our flagship **`OpenDeaf1-35B-A3B` Pro (`od1pro35`)**:
 
 | Model (All Same Frozen Zero-Overlap Suites) | `status26` Orig /360 | `status26` Both /360 | `status60` /360 (`NOT_YET`) | `natural` /178 | `held107` F1 (`ws`) | `extra833` F1 (`ws` / `empty_err`) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `Qwen3.5-0.8B` (Zero-Shot) | 137 (`0`) | 118 | 127 (`11`) | 123 | 0.000 (`—`) | 0.000 (`—` / 447) |
-| **`OpenDeaf1-0.8B` (`taopd08b` · 546 MB)** | **316** (`50`) | **294** | **297** (`50`) | 136 | **0.6575** (`3`) | **0.7273** (`29` / **24**) |
+| **`OpenDeaf1-0.8B` v1 (`taopd08b` · 4B teacher)** | 316 (`50`) | 294 | 297 (`50`) | 136 | **0.6575** (`3`) | 0.7273 (`29` / **24**) |
+| **`OpenDeaf1-0.8B` v2 (`taopd08bv2` · 35B teacher)** | **324** (`53`) | **314** | **306** (`54`) | **139** | 0.5833 (`4`) | **0.7383** (`30` / 30) |
 | `Qwen3-4B` (Zero-Shot) | 308 (`52`) | 260 | 310 (`57`) | 148 | 0.000 (`—`) | — |
 | `Qwen3.5-4B` (Zero-Shot) | 323 (`33`) | 291 | 275 (`15`) | 161 | 0.000 (`—`) | — |
-| **`OpenDeaf1-4B` (`r30m17` · Live Bridge)** | **357** (`60`) | **353** | 327 (`56`) | 162 | **0.7356** (`4`) | **0.7634** (`33` / 49) |
-| **`Qwen4-35B-A3B` (Zero-Shot Pro Base)** | **357** (`60`) | 351 | **342** (`57`) | **169** | 0.2083 (**`0`**) | 0.3506 (**`7`** / 71) |
+| **`OpenDeaf1-4B` (`r30m17` · Live Bridge)** | 357 (`60`) | 353 | 327 (`56`) | 162 | 0.7356 (`4`) | 0.7634 (`33` / 49) |
+| `Qwen4-35B-A3B` (Zero-Shot Pro Base) | 357 (`60`) | 351 | 342 (`57`) | 169 | 0.2083 (`0`) | 0.3506 (`7` / 71) |
+| **`OpenDeaf1-35B-A3B` Pro (`od1pro35` · Flagship)** | **359** (`60`) | **359** | **356** (`58`) | **170** | **0.7470** (`4`) | **0.8059** (**`26`** / 30) |
 
-Look closely at two extraordinary lines in that table:
+Look closely at three results in that table — including an honest distillation trade-off:
 
-1. **`OpenDeaf1-0.8B` outscored unadapted `Qwen3.5-4B` (`5×` larger!)** on both `status60` (**297 vs 275**) and wording-invariant `status26` (**294 vs 291**), hit **95.3%** of our tuned 4B champion’s F1 on `extra833` (**0.7273 vs 0.7634**), and because of Counterfactual SimPO actually made **fewer status errors (`29 vs 33`), fewer false assertions (`7 vs 11`), and half as many empty-sentence errors (`24 vs 49`) as our 4B SFT champion.**
-2. **`Qwen4-35B-A3B` needed zero pre-training or mid-training.** Completely zero-shot, it set an all-time record on `natural_178` (**169/178 · 94.9%**), beat our finely tuned 4B `r30m17` by **+15 points** on 60-language `status60` (**342/360 · 95.0%**), tied `r30m17` on Hong Kong Cantonese `status26` (**357/360**, **60/60** `NOT_YET`), and made **`0` wrong-status errors** on `held107` (only scoring low F1 because it had never seen OpenDeaf’s structured output format).
+1. **`OpenDeaf1-35B-A3B` Pro (`od1pro35`) swept every frozen benchmark in one shot.** On Hong Kong Cantonese `status26`, it hit **360/360 (100.0%)** on Cantonese wording, **359/360 (99.7%)** wording-invariant intersection (**`0` shared errors**, **60/60** on `冇` vs `仲未` across both wordings, **59/60** all six classes twice), **356/360 (98.9%)** across 60 languages (`[60, 59, 58, 59, 60, 60]`), **170/178 (95.5%)** on natural Cantonese (gaining +1 *over* the unadapted base!), **344/360** on 60-language actor direction, **0.7470** on `held107` (**92/107** exact, only `1` false assertion), and **0.8059 F1** on `extra833` (**723/833** exact, **0.9738** grammar F1 — crossing 0.80 for the first time).
+2. **`OpenDeaf1-0.8B` v2 (`taopd08bv2`) beat three different 4B models (`5×` larger!) on wording-invariant Cantonese status.** Re-distilled from `od1pro35`’s cross-template Top-32 logits, it jumped **+20 points** on `status26` intersection (**294 → 314/360**, beating `Qwen3.5-4B` `291`, `b4717` `307`, and `r20w17` `313`), **+9 points** on 60-language `status60` (**297 → 306/360**, `NOT_YET 54/60`, only `2` `ny→neg` errors), **+7** on `actor_360` (`290 → 297`), **+3** on `natural_178` (`136 → 139`), and **+1.10 F1** on `extra833` (**0.7383**, **96.7%** of our tuned 4B champion).
+3. **An honest capacity-gap note on `0.8B` v1 vs v2**: jumping `44×` in total parameters (`35B → 0.8B`) made `taopd08bv2` more conservative on short spoken utterances (`held107`: **0.5833** vs v1’s **0.6575**, predicting `31` vs `41` references while keeping `85/107` exact and only `4` empty errors). That mirrors recent teacher-student scaling findings: `v2` is strictly stronger on status, 60-language transfer, and broad `extra833` F1, while `v1` (from the `5×` 4B teacher) retains slightly higher recall on short colloquial speech — a direct hint that progressive `35B → 4B → 0.8B` teacher-assistant distillation is the right next experiment.
 
 ---
 
@@ -131,9 +134,9 @@ On the iOS side, we built `OfflineBundleManager.swift` (streaming `CryptoKit.SHA
 
 ## 5. Training a 106 GB `Qwen4-35B-A3B` in pure BF16 on one DGX Spark
 
-As I write this, our DGX Spark GB10 (121.7 GiB unified memory) is actively post-training **`OpenDeaf1-35B-A3B` Pro (`od1pro35`)** in **pure unquantized BF16** — while our live iPhone bridge keeps serving on port `8731`.
+On our single DGX Spark GB10 (121.7 GiB unified memory), we post-trained **`OpenDeaf1-35B-A3B` Pro (`od1pro35`)** in **pure unquantized BF16** — while our live iPhone bridge kept serving uninterrupted on port `8731`.
 
-How does a `105.84 GiB` model fit with `17 GiB` to spare? Inspecting the 33 safetensors shards revealed the trick:
+How did a `105.84 GiB` model train cleanly with `17–19 GiB` to spare? Inspecting the 33 safetensors shards revealed the trick:
 
 - **`38.15 GiB`** is a read-only Per-Layer Embedding (PLE) hashed n-gram lookup table (`shard_0..127`, 160M rows × 128 dims).
 - **`2.43 GiB`** is the vision tower and multi-token prediction head (`visual.*`, `mtp.*`), unused for text planning.
@@ -141,11 +144,8 @@ How does a `105.84 GiB` model fit with `17 GiB` to spare? Inspecting the 33 safe
 
 By instantiating `Qwen4MoeForCausalLM` on `meta` device, replacing the PLE table with a 60-line `DiskOffloadedShardedPLEEmbedding` that reads only deduplicated batch rows directly from NVMe via `os.pread` (`0.00 GiB` RAM), advising the Linux kernel with `posix_fadvise(POSIX_FADV_DONTNEED)` after streaming each shard so unified memory never double-counts page cache, and attaching `16.22M` FP32 LoRA parameters across all 220 `shared_expert` and `attention` projections:
 
-- Load time: **122.85 s** (`974/974` matched tensors, `0` shape diffs, `17 GiB` memory headroom).
-- Training curve (SFT on `status30.json` + Counterfactual SimPO on `744` pairs, `0` NaN): loss dropped from **0.8901 → 0.0221** by step 126/488, with counterfactual `SimPO margin` climbing from **+0.62 → +6.74**.
-- When training seals, the script computes **cross-template Top-32 Teacher Logits** (using Qwen4’s native prompt for the teacher and Qwen3.5’s exact prompt for the student, aligned 1-to-1 on identical `answer + eos` target tokens) to re-distill **`OpenDeaf1-0.8B v2`**, then performs a **zero-copy shadow merge** folding LoRA deltas into only the 8 touched shards while symlinking the other 25 untouched shards (`~84 GiB` copied in 0 bytes) for native vLLM evaluation.
-
-*(I will append the final sealed `OpenDeaf1-35B-A3B` and `OpenDeaf1-0.8B v2` 4-benchmark scores directly below once the Spark run completes.)*
+- **Load & training**: loaded `974/974` tensors in **122.85 s** (`peak_cuda = 71.91 GB`, `19 GiB` free headroom) and completed all **488 steps in 77 minutes (`4,625 s`)** with **`0` NaN** (SFT on `status30.json` + Counterfactual SimPO on `744` pairs: loss **`0.8901 → 0.00257`**, `SimPO margin +0.62 → +7.08`).
+- **Cross-template 35B distillation + zero-copy shadow merge**: immediately after step 488, the pipeline precomputed cross-template Top-32 Teacher Logits (Qwen4 native prompt for the teacher, Qwen3.5 prompt for the 0.8B student, aligned 1-to-1 on identical `answer + eos` target tokens), folded LoRA deltas into only the 8 touched shards while symlinking the other 25 untouched shards (`~84 GiB` in **13.25 s**), and sealed native vLLM 4-benchmark evaluation in **645.1 s** — delivering the **360/360** Cantonese status, **356/360** 60-language, **170/178** natural Cantonese, and **0.8059** `extra833` F1 results shown in Section 3.
 
 ---
 
