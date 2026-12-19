@@ -1,0 +1,49 @@
+---
+import { Content, frontmatter, rawContent } from '@/articles/opendeaf.zh-cn.md';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import OpenDeafHead from '@/components/OpenDeafHead.astro';
+import OpenDeafTools from '@/components/OpenDeafTools.astro';
+import OpenDeafModels from '@/components/OpenDeafModels.astro';
+import OpenDeafClips from '@/components/OpenDeafClips.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import { studyImage, studyPath, chinesePath, part2SimplifiedPath, journalHeadings } from '@/utils/opendeaf';
+import { estimateReadingMinutes } from '@/utils/reading';
+---
+<BaseLayout
+  lang="zh-CN"
+  title={frontmatter.title}
+  description={frontmatter.summary}
+  publishedTime={frontmatter.date}
+  showReadingProgress={true}
+  ogType="article"
+  ogImage={studyImage}
+>
+  <OpenDeafHead slot="head" />
+  <article class="reading-shell article-wrap od">
+    <OpenDeafTools lang="zh-CN" />
+    <header class="article-header reveal">
+      <h1 class="display-title article-title">{frontmatter.title}</h1>
+      <div class="article-meta">
+        <time datetime={frontmatter.date}>2026 年 12 月 15 日</time>
+        <span class="article-meta__sep">·</span>
+        <span>日志约 {estimateReadingMinutes(rawContent())} 分钟</span>
+        <span class="article-meta__sep">·</span>
+        <span>粤语 → 香港手语</span>
+      </div>
+    </header>
+    <TableOfContents headings={journalHeadings('zh-CN')} lang="zh-CN" />
+    <OpenDeafClips lang="zh-CN" />
+    <OpenDeafModels lang="zh-CN" fullMinutes={estimateReadingMinutes(rawContent(), true)} />
+    <div class="prose" id="ledger"><Content /></div>
+    <footer class="article-footer no-print">
+      <nav aria-label="其他文章与语言" class="od-footer" style="flex-wrap:wrap;">
+        <a href="/blog/">← 所有文章</a>
+        <div style="display:flex; flex-wrap:wrap; gap:14px 18px;">
+          <a href={part2SimplifiedPath} lang="zh-CN" hreflang="zh-CN">续篇：OpenDeaf1 →</a>
+          <a href={chinesePath} lang="zh-HK" hreflang="zh-HK">繁體中文</a>
+          <a href={studyPath} lang="en" hreflang="en">English</a>
+        </div>
+      </nav>
+    </footer>
+  </article>
+</BaseLayout>

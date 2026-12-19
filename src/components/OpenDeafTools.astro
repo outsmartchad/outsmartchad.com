@@ -1,31 +1,54 @@
 ---
-import { studyPath, chinesePath } from '@/utils/opendeaf';
+import { studyPath, chinesePath, simplifiedPath, normalizeLang, type OpenDeafLang } from '@/utils/opendeaf';
 
-interface Props { chinese?: boolean }
-const { chinese = false } = Astro.props;
+interface Props {
+  chinese?: boolean;
+  lang?: OpenDeafLang;
+  enPath?: string;
+  zhHkPath?: string;
+  zhCnPath?: string;
+}
+const {
+  chinese = false,
+  lang: rawLang,
+  enPath = studyPath,
+  zhHkPath = chinesePath,
+  zhCnPath = simplifiedPath,
+} = Astro.props;
+const lang = normalizeLang(rawLang, chinese);
+const isZhHk = lang === 'zh-HK';
+const isZhCn = lang === 'zh-CN';
+const backText = isZhCn ? '← 所有文章' : isZhHk ? '← 所有文章' : '← Back to Blog';
+const navLabel = isZhCn ? '文章语言' : isZhHk ? '文章語言' : 'Article language';
+const viewerLabel = isZhCn ? '全部图片，包括附录' : isZhHk ? '全部圖片，包括附錄' : 'All images, including the appendix';
+const fullSizeText = isZhCn ? '原尺寸 ↗' : isZhHk ? '原尺寸 ↗' : 'Full size ↗';
+const closeText = isZhCn ? '关闭' : isZhHk ? '關閉' : 'Close';
+const prevLabel = isZhCn ? '上一张' : isZhHk ? '上一張' : 'Previous image';
+const nextLabel = isZhCn ? '下一张' : isZhHk ? '下一張' : 'Next image';
 ---
 <div class="od-links no-print">
-  <a class="article-back" href="/blog/">{chinese ? '← 所有文章' : '← Back to Blog'}</a>
-  <nav aria-label={chinese ? '文章語言' : 'Article language'}>
-    <a lang="en" hreflang="en" href={studyPath} aria-current={!chinese ? 'page' : undefined}>English</a>
-    <a lang="zh-HK" hreflang="zh-HK" href={chinesePath} aria-current={chinese ? 'page' : undefined}>繁體中文</a>
+  <a class="article-back" href="/blog/">{backText}</a>
+  <nav aria-label={navLabel}>
+    <a lang="en" hreflang="en" href={enPath} aria-current={lang === 'en' ? 'page' : undefined}>English</a>
+    <a lang="zh-HK" hreflang="zh-HK" href={zhHkPath} aria-current={isZhHk ? 'page' : undefined}>繁體中文</a>
+    <a lang="zh-CN" hreflang="zh-CN" href={zhCnPath} aria-current={isZhCn ? 'page' : undefined}>简体中文</a>
   </nav>
 </div>
 
-<dialog id="od-viewer" class="no-print" aria-label={chinese ? '全部圖片，包括附錄' : 'All images, including the appendix'} aria-describedby="od-title">
+<dialog id="od-viewer" class="no-print" aria-label={viewerLabel} aria-describedby="od-title">
   <div class="od-slides">
     <div class="od-bar">
       <span id="od-step"></span>
-      <a id="od-image-link" target="_blank" rel="noopener">{chinese ? '原尺寸 ↗' : 'Full size ↗'}</a>
-      <form method="dialog"><button autofocus>{chinese ? '關閉' : 'Close'} ×</button></form>
+      <a id="od-image-link" target="_blank" rel="noopener">{fullSizeText}</a>
+      <form method="dialog"><button autofocus>{closeText} ×</button></form>
     </div>
     <div class="od-stage">
       <img id="od-image" alt="" />
     </div>
     <div class="od-bar">
-      <button id="od-prev" type="button" aria-label={chinese ? '上一張' : 'Previous image'}>←</button>
+      <button id="od-prev" type="button" aria-label={prevLabel}>←</button>
       <p id="od-title" aria-live="polite" aria-atomic="true"></p>
-      <button id="od-next" type="button" aria-label={chinese ? '下一張' : 'Next image'}>→</button>
+      <button id="od-next" type="button" aria-label={nextLabel}>→</button>
     </div>
   </div>
 </dialog>
@@ -144,15 +167,19 @@ const { chinese = false } = Astro.props;
     const input = example.querySelector<HTMLInputElement>('input')!;
     const time = example.querySelector<HTMLElement>('[data-time]')!;
     const state = example.querySelector<HTMLElement>('[data-state]')!;
-    const chinese = document.documentElement.lang.startsWith('zh');
+    const docLang = document.documentElement.lang.toLowerCase();
+    const isSimplified = docLang === 'zh-cn';
+    const chinese = docLang.startsWith('zh');
     function showPoint() {
       const t = input.valueAsNumber;
       const value = (4 * t).toFixed(2);
       time.textContent = t.toFixed(2);
       state.textContent = value;
-      input.setAttribute('aria-valuetext', chinese
-        ? `時間 ${time.textContent}，位置 ${value}，目標速度 4`
-        : `Time ${time.textContent}, position ${value}, target velocity 4`);
+      input.setAttribute('aria-valuetext', isSimplified
+        ? `时间 ${time.textContent}，位置 ${value}，目标速度 4`
+        : chinese
+          ? `時間 ${time.textContent}，位置 ${value}，目標速度 4`
+          : `Time ${time.textContent}, position ${value}, target velocity 4`);
     }
     input.addEventListener('input', showPoint);
     showPoint();
@@ -165,7 +192,9 @@ const { chinese = false } = Astro.props;
     const slider = trace.querySelector<HTMLInputElement>('#od-frame')!;
     const cursor = trace.querySelector('line')!;
     const position = trace.querySelector<HTMLElement>('[data-frame-now]')!;
-    const isChinese = document.documentElement.lang.startsWith('zh');
+    const docLang = document.documentElement.lang.toLowerCase();
+    const isSimplified = docLang === 'zh-cn';
+    const isChinese = docLang.startsWith('zh');
     const curves = Array.from(trace.querySelectorAll<SVGPolylineElement>('polyline[data-hand]'));
     // Read the decimal source instead of SVGPoint's single-precision coordinates.
     const values = curves.map(curve => curve.getAttribute('points')!.trim().split(/\s+/)
@@ -181,7 +210,7 @@ const { chinese = false } = Astro.props;
         value.textContent = millimetres.format(values[index][frame]);
         return value.parentElement!.textContent;
       });
-      const current = isChinese ? `第 ${frame} 幀` : `Frame ${frame}`;
+      const current = isSimplified ? `第 ${frame} 帧` : isChinese ? `第 ${frame} 幀` : `Frame ${frame}`;
       slider.setAttribute('aria-valuetext', [current, ...labels].join(isChinese ? '，' : ', '));
     }
     if (values.length === 2 && values.every(row => row.length === 61 && row.every(Number.isFinite))) {

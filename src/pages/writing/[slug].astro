@@ -7,7 +7,14 @@ import OpenDeafHead from '@/components/OpenDeafHead.astro';
 import OpenDeafModels from '@/components/OpenDeafModels.astro';
 import OpenDeafClips from '@/components/OpenDeafClips.astro';
 import OpenDeafTools from '@/components/OpenDeafTools.astro';
-import { studyPath, studyImage, journalHeadings } from '@/utils/opendeaf';
+import {
+  studyPath,
+  studyImage,
+  journalHeadings,
+  part2Path,
+  part2TraditionalPath,
+  part2SimplifiedPath,
+} from '@/utils/opendeaf';
 import { estimateReadingMinutes, formatDateLong, slugifyTag } from '@/utils/reading';
 
 export async function getStaticPaths() {
@@ -27,6 +34,7 @@ const { post, newerPost, olderPost } = Astro.props;
 const { Content, headings } = await render(post);
 const mins = estimateReadingMinutes(post.body ?? '');
 const isOpenDeaf = `/writing/${post.id}/` === studyPath;
+const isOpenDeafPart2 = `/writing/${post.id}/` === part2Path;
 ---
 
 <BaseLayout
@@ -37,9 +45,18 @@ const isOpenDeaf = `/writing/${post.id}/` === studyPath;
   showReadingProgress={true}
   ogImage={isOpenDeaf ? studyImage : undefined}
 >
-  <Fragment slot="head">{isOpenDeaf && <OpenDeafHead />}</Fragment>
+  <Fragment slot="head">
+    {isOpenDeaf && <OpenDeafHead />}
+    {isOpenDeafPart2 && <OpenDeafHead enPath={part2Path} zhHkPath={part2TraditionalPath} zhCnPath={part2SimplifiedPath} />}
+  </Fragment>
   <article class:list={['reading-shell article-wrap', { 'od': isOpenDeaf }]}>
-    {isOpenDeaf ? <OpenDeafTools /> : <a class="article-back no-print" href="/blog">← Back to Blog</a>}
+    {isOpenDeaf ? (
+      <OpenDeafTools lang="en" />
+    ) : isOpenDeafPart2 ? (
+      <OpenDeafTools lang="en" enPath={part2Path} zhHkPath={part2TraditionalPath} zhCnPath={part2SimplifiedPath} />
+    ) : (
+      <a class="article-back no-print" href="/blog">← Back to Blog</a>
+    )}
 
     <header class="article-header reveal">
       <h1 class="display-title article-title">{post.data.title}</h1>

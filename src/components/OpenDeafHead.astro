@@ -1,9 +1,23 @@
 ---
 import { SITE } from '@/config/site';
-import { studyPath, chinesePath } from '@/utils/opendeaf';
+import { studyPath, chinesePath, simplifiedPath } from '@/utils/opendeaf';
 import styles from '@/styles/opendeaf.css?url';
+
+interface Props {
+  enPath?: string;
+  zhHkPath?: string;
+  zhCnPath?: string;
+  includeStyles?: boolean;
+}
+const {
+  enPath = studyPath,
+  zhHkPath = chinesePath,
+  zhCnPath = simplifiedPath,
+  includeStyles = true,
+} = Astro.props;
 ---
-<link rel="alternate" hreflang="en" href={SITE.url + studyPath} />
-<link rel="alternate" hreflang="zh-HK" href={SITE.url + chinesePath} />
-<link rel="alternate" hreflang="x-default" href={SITE.url + studyPath} />
-<link rel="stylesheet" href={styles} />
+<link rel="alternate" hreflang="en" href={SITE.url + enPath} />
+<link rel="alternate" hreflang="zh-HK" href={SITE.url + zhHkPath} />
+<link rel="alternate" hreflang="zh-CN" href={SITE.url + zhCnPath} />
+<link rel="alternate" hreflang="x-default" href={SITE.url + enPath} />
+{includeStyles && <link rel="stylesheet" href={styles} />}

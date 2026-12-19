@@ -10,7 +10,7 @@ interface Props {
   ogImage?: string;
   publishedTime?: string;
   showReadingProgress?: boolean;
-  lang?: 'en' | 'zh-HK';
+  lang?: 'en' | 'zh-HK' | 'zh-CN';
 }
 
 const {
@@ -108,7 +108,7 @@ function isActive(href: string): boolean {
   </head>
 
   <body>
-    <a class="skip-link" href="#main-content">{lang === 'zh-HK' ? '跳到正文' : 'Skip to content'}</a>
+    <a class="skip-link" href="#main-content">{lang.startsWith('zh') ? '跳到正文' : 'Skip to content'}</a>
 
     {showReadingProgress && <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>}
 

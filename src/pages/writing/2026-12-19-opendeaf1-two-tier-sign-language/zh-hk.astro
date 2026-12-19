@@ -1,0 +1,73 @@
+---
+import { Content, frontmatter, rawContent } from '@/articles/opendeaf-1.zh-hk.md';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import OpenDeafHead from '@/components/OpenDeafHead.astro';
+import OpenDeafTools from '@/components/OpenDeafTools.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import { chinesePath, part2Path, part2TraditionalPath, part2SimplifiedPath } from '@/utils/opendeaf';
+import { estimateReadingMinutes, slugifyTag } from '@/utils/reading';
+
+const headings = [
+  { depth: 2, slug: '一仲未只有-1560-的懸崖以及反事實數據為何不能硬塞-sft', text: '「仲未」15/60 與負結果' },
+  { depth: 2, slug: '二令-3d-虛擬人真正聽懂粵語語法而且快-36-倍', text: '4 步 Shortcut 3D 動作' },
+  { depth: 2, slug: '三兩級開源家族08b-離線手機--4b-線上實時--35b-a3b-旗艦', text: '兩級開源家族實測' },
+  { depth: 2, slug: '四塞進-apple-silicon-全離線真機以及三個-coreml-實戰坑位', text: '566 MB Apple 離線與 CoreML' },
+  { depth: 2, slug: '五在單部-dgx-spark-用純-bf16-訓練-106-gb-qwen4-35b-a3b', text: '單機 BF16 訓練 35B-A3B' },
+  { depth: 2, slug: '六真實港府官方-pdf-實戰而非玩具短句', text: '20.6 ms 實解港府官方 PDF' },
+  { depth: 2, slug: '七為何必須走開源路線以及我們尚未證明的最後一關', text: '開源路線與誠實局限' },
+];
+const mins = estimateReadingMinutes(rawContent());
+---
+<BaseLayout
+  lang="zh-HK"
+  title={frontmatter.title}
+  description={frontmatter.summary}
+  publishedTime={frontmatter.date}
+  showReadingProgress={true}
+  ogType="article"
+>
+  <OpenDeafHead slot="head" enPath={part2Path} zhHkPath={part2TraditionalPath} zhCnPath={part2SimplifiedPath} />
+  <article class="reading-shell article-wrap">
+    <OpenDeafTools lang="zh-HK" enPath={part2Path} zhHkPath={part2TraditionalPath} zhCnPath={part2SimplifiedPath} />
+
+    <header class="article-header reveal">
+      <h1 class="display-title article-title">{frontmatter.title}</h1>
+      {frontmatter.subtitle && <p class="article-subtitle">{frontmatter.subtitle}</p>}
+      <div class="article-meta">
+        <time datetime={frontmatter.date}>2026 年 12 月 19 日</time>
+        <span class="article-meta__sep">·</span>
+        <span>約 {mins} 分鐘閱讀</span>
+        <span class="article-meta__sep">·</span>
+        <span>粵語 → 香港手語</span>
+      </div>
+    </header>
+
+    <TableOfContents headings={headings} lang="zh-HK" />
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="article-footer no-print">
+      {frontmatter.tags?.length > 0 && (
+        <div class="tag-row">
+          {frontmatter.tags.map((tag: string) => (
+            <a class="tag-chip" href={`/tags/${slugifyTag(tag)}`}>
+              #{tag}
+            </a>
+          ))}
+        </div>
+      )}
+      <nav class="article-nav" aria-label="語言與相關文章">
+        <a class="article-nav__link" href={chinesePath}>
+          <span class="article-nav__dir">← 上一篇 · 2026-12-15</span>
+          <span class="article-nav__title">OpenDeaf 第一篇：晚飯幾點？</span>
+        </a>
+        <a class="article-nav__link article-nav__link--next" href={part2SimplifiedPath} lang="zh-CN" hreflang="zh-CN">
+          <span class="article-nav__dir">简体中文版 →</span>
+          <span class="article-nav__title">阅读 OpenDeaf1 简体中文版</span>
+        </a>
+      </nav>
+    </footer>
+  </article>
+</BaseLayout>

@@ -1,22 +1,27 @@
 ---
-interface Props { chinese?: boolean }
-const { chinese = false } = Astro.props;
+import { normalizeLang, type OpenDeafLang } from '@/utils/opendeaf';
+
+interface Props { chinese?: boolean; lang?: OpenDeafLang }
+const { chinese = false, lang: rawLang } = Astro.props;
+const lang = normalizeLang(rawLang, chinese);
+const isZh = lang !== 'en';
+const isCn = lang === 'zh-CN';
 const clips = [
-  { name: 'home', text: '屋企食飯', tab: '屋企食飯', en: 'Eating at home', short: 'Home' },
-  { name: 'pudding', text: '我想食豆腐花', tab: '豆腐花', en: 'I want some tofu pudding', short: 'Tofu pudding' },
-  { name: 'sushi', text: '我們星期日夜晚去食壽司', tab: '食壽司', en: 'We’re going for sushi on Sunday night', short: 'Sushi' },
+  { name: 'home', text: '屋企食飯', textCn: '屋企食饭', tab: '屋企食飯', tabCn: '屋企食饭', en: 'Eating at home', short: 'Home' },
+  { name: 'pudding', text: '我想食豆腐花', textCn: '我想食豆腐花', tab: '豆腐花', tabCn: '豆腐花', en: 'I want some tofu pudding', short: 'Tofu pudding' },
+  { name: 'sushi', text: '我們星期日夜晚去食壽司', textCn: '我们星期日夜晚去食寿司', tab: '食壽司', tabCn: '食寿司', en: 'We’re going for sushi on Sunday night', short: 'Sushi' },
 ];
 const folder = '/videos/opendeaf';
 ---
-<figure class="spark" id="demos" aria-label={chinese ? 'DGX Spark 本機推理影片' : 'Local inference on DGX Spark'}>
-  <div class="picker" role="group" aria-label={chinese ? '選擇片段' : 'Choose a clip'}>
-    {clips.map(({ name, tab, short }, index) => (
-      <button type="button" aria-controls={`clip-${name}`} aria-pressed={index === 0}>{chinese ? tab : short}</button>
+<figure class="spark" id="demos" aria-label={isCn ? 'DGX Spark 本机推理视频' : isZh ? 'DGX Spark 本機推理影片' : 'Local inference on DGX Spark'}>
+  <div class="picker" role="group" aria-label={isCn ? '选择片段' : isZh ? '選擇片段' : 'Choose a clip'}>
+    {clips.map(({ name, tab, tabCn, short }, index) => (
+      <button type="button" aria-controls={`clip-${name}`} aria-pressed={index === 0}>{isCn ? tabCn : isZh ? tab : short}</button>
     ))}
   </div>
   <div class="films">
-    {clips.map(({ name, text, en }, index) => {
-      const label = chinese ? text : en;
+    {clips.map(({ name, text, textCn, en }, index) => {
+      const label = isCn ? textCn : isZh ? text : en;
       const src = `${folder}/${name}.mp4`;
       return (
         <div class:list={['film', { active: index === 0 }]} id={`clip-${name}`}>
@@ -27,33 +32,37 @@ const folder = '/videos/opendeaf';
             <a href={src}>{label}</a>
           </video>
           <div class="transport">
-            <button type="button" class="play" data-play={chinese ? '播放' : 'Play'} data-pause={chinese ? '暫停' : 'Pause'}
-              data-replay={chinese ? '重播' : 'Replay'} data-label={label}>
+            <button type="button" class="play" data-play={isZh ? '播放' : 'Play'} data-pause={isCn ? '暂停' : isZh ? '暫停' : 'Pause'}
+              data-replay={isZh ? '重播' : 'Replay'} data-label={label}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path class="start" fill="currentColor" d="M6 3v18l15-9z" />
                 <path class="pause" fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z" />
                 <path class="replay" d="M4 10a8.5 8.5 0 1 1 .8 7M4 4v6h6"/>
               </svg>
             </button>
-            <input aria-label={`${chinese ? '播放位置' : 'Seek'} · ${label}`} type="range" min="0" max="1" value="0" step="0.01" disabled />
-            <button type="button" class="speed" aria-label={`${chinese ? '半速播放' : 'Half speed'} · ${label}`} aria-pressed="false">1×</button>
-            <a class="expand" href={src} target="_blank" rel="noopener" aria-label={`${chinese ? '開啟原片' : 'Open full-size clip'} · ${label}`}>
+            <input aria-label={`${isZh ? '播放位置' : 'Seek'} · ${label}`} type="range" min="0" max="1" value="0" step="0.01" disabled />
+            <button type="button" class="speed" aria-label={`${isZh ? '半速播放' : 'Half speed'} · ${label}`} aria-pressed="false">1×</button>
+            <a class="expand" href={src} target="_blank" rel="noopener" aria-label={`${isCn ? '打开原片' : isZh ? '開啟原片' : 'Open full-size clip'} · ${label}`}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
             </a>
           </div>
-          {!chinese && <p>{en}</p>}
+          {!isZh && <p>{en}</p>}
         </div>
       );
     })}
   </div>
   <figcaption id="what-is-running">
-    {chinese
-      ? '我希望把 OpenSign 訓練成能處理不同手語的基礎模型，讓人可以打字或說話。我先從香港手語做起。三段示範都用我打的粵語文字，在 NVIDIA DGX Spark 本機生成動作。'
-      : 'I want OpenSign to turn text or speech into 3D signing in any sign language. I’m starting with Hong Kong Sign Language. For these three demos, I typed the Cantonese shown on screen. My NVIDIA DGX Spark generated the motion locally.'}
-    <a class="editorial-link" href="#training-hardware">{chinese ? '查看 Spark 和 RunPod 的訓練時數、費用與資料集' : 'Training hours, costs and datasets on Spark and RunPod'}</a>
-    <span class="family-note">{chinese
-      ? '我把示範給爸爸看過。他是聾人，用香港手語已有三四十年。我們還未正式測試遮住字幕後，觀眾能從動作看懂多少。'
-      : 'I showed the demo to my dad. He’s Deaf and has used Hong Kong Sign Language for 30 to 40 years. We haven’t run a formal test of what viewers understand with the captions hidden.'}</span>
+    {isCn
+      ? '我希望把 OpenSign 训练成能处理不同手语的基础模型，让人可以打字或说话。我先从香港手语做起。三段示范都用我输入的粤语文字，在 NVIDIA DGX Spark 本机生成动作。'
+      : isZh
+        ? '我希望把 OpenSign 訓練成能處理不同手語的基礎模型，讓人可以打字或說話。我先從香港手語做起。三段示範都用我打的粵語文字，在 NVIDIA DGX Spark 本機生成動作。'
+        : 'I want OpenSign to turn text or speech into 3D signing in any sign language. I’m starting with Hong Kong Sign Language. For these three demos, I typed the Cantonese shown on screen. My NVIDIA DGX Spark generated the motion locally.'}
+    <a class="editorial-link" href="#training-hardware">{isCn ? '查看 Spark 和 RunPod 的训练时长、费用与数据集' : isZh ? '查看 Spark 和 RunPod 的訓練時數、費用與資料集' : 'Training hours, costs and datasets on Spark and RunPod'}</a>
+    <span class="family-note">{isCn
+      ? '我把示范给爸爸看过。他是聋人，使用香港手语已有三四十年。我们还未正式测试遮住字幕后，观众能从动作看懂多少。'
+      : isZh
+        ? '我把示範給爸爸看過。他是聾人，用香港手語已有三四十年。我們還未正式測試遮住字幕後，觀眾能從動作看懂多少。'
+        : 'I showed the demo to my dad. He’s Deaf and has used Hong Kong Sign Language for 30 to 40 years. We haven’t run a formal test of what viewers understand with the captions hidden.'}</span>
   </figcaption>
 </figure>
 

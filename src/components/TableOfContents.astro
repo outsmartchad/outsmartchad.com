@@ -10,10 +10,13 @@ export interface HeadingItem {
 interface Props {
   headings: HeadingItem[];
   chinese?: boolean;
+  lang?: 'en' | 'zh-HK' | 'zh-CN';
 }
 
-const { headings, chinese = false } = Astro.props;
-const label = chinese ? '文章目錄' : 'Contents';
+const { headings, chinese = false, lang } = Astro.props;
+const isCn = lang === 'zh-CN';
+const isZh = lang ? lang.startsWith('zh') : chinese;
+const label = isCn ? '文章目录' : isZh ? '文章目錄' : 'Contents';
 const groups: { main: HeadingItem; children: HeadingItem[] }[] = [];
 for (const h of headings) {
   if (h.depth === 2 || (h.depth === 3 && !groups.length)) groups.push({ main: h, children: [] });
@@ -38,7 +41,7 @@ for (const h of headings) {
               </a>
               {main.date && children.length > 0 && (
                 <button type="button" hidden aria-expanded={main.expanded ? 'true' : 'false'} aria-controls={`toc-group-${index}`}
-                  aria-label={chinese ? `${main.date}的子章節` : `Subsections for ${main.date}`} />
+                  aria-label={isCn ? `${main.date}的子章节` : isZh ? `${main.date}的子章節` : `Subsections for ${main.date}`} />
               )}
             </div>
             {children.length > 0 && (
