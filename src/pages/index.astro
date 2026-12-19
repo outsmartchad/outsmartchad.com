@@ -3,7 +3,7 @@ import { publishedWriting } from '@/utils/writing';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE } from '@/config/site';
 import { CV } from '@/data/cv';
-import { chinesePath, simplifiedPath, studyPath } from '@/utils/opendeaf';
+import { part2Path, part2TraditionalPath, part2SimplifiedPath } from '@/utils/opendeaf';
 import { estimateReadingMinutes, formatDateMedium } from '@/utils/reading';
 
 const allPosts = await publishedWriting(true);
@@ -63,9 +63,9 @@ const allPosts = await publishedWriting(true);
             I also founded the Solana trading community project{' '}
             <a class="editorial-link" href="https://github.com/outsmartchad/solana-dex-cli" target="_blank" rel="noopener noreferrer">solana-trading-cli</a>.
             I’m building <a class="editorial-link" href="/about#opendeaf">OpenDeaf</a> for Hong Kong Sign
-            Language. Read the research log in <a class="editorial-link" href={studyPath}>English</a>,{' '}
-            <a class="editorial-link" href={chinesePath} lang="zh-HK" hreflang="zh-HK">繁體中文</a>,
-            {' '}or <a class="editorial-link" href={simplifiedPath} lang="zh-CN" hreflang="zh-CN">简体中文</a>.
+            Language. Read the technical report in <a class="editorial-link" href={part2Path}>English</a>,{' '}
+            <a class="editorial-link" href={part2TraditionalPath} lang="zh-TW" hreflang="zh-HK">繁體中文</a>,
+            {' '}or <a class="editorial-link" href={part2SimplifiedPath} lang="zh-CN" hreflang="zh-CN">简体中文</a>.
             I also run large open-weight LLMs locally on a 128 GB DGX Spark and publish{' '}
             <a class="editorial-link" href="/recipes">reproducible benchmarks</a>.
           </p>

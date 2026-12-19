@@ -8,13 +8,12 @@ import { simplifiedPath, part2Path, part2TraditionalPath, part2SimplifiedPath } 
 import { estimateReadingMinutes, slugifyTag } from '@/utils/reading';
 
 const headings = [
-  { depth: 2, slug: '一仲未只有-1560-的悬崖以及反事实数据为何不能硬塞-sft', text: '“仲未”15/60 与负结果' },
-  { depth: 2, slug: '二让-3d-虚拟人真正听懂粤语语法并且快-36-倍', text: '4 步 Shortcut 3D 动作' },
-  { depth: 2, slug: '三两级开源家族08b-离线手机--4b-在线实时--35b-a3b-旗舰', text: '两级开源家族实测' },
-  { depth: 2, slug: '四塞进-apple-silicon-全离线真机以及三个-coreml-实战坑位', text: '566 MB Apple 离线与 CoreML' },
-  { depth: 2, slug: '五在单台-dgx-spark-上用纯-bf16-训练-106-gb-qwen4-35b-a3b', text: '单机 BF16 训练 35B-A3B' },
-  { depth: 2, slug: '六真实香港政府官方-pdf-实战而非玩具短句', text: '20.6 ms 实解港府官方 PDF' },
-  { depth: 2, slug: '七为什么必须走开源路线以及我们尚未证明的最后一关', text: '开源路线与诚实局限' },
+  { depth: 2, slug: '一系统架构将语义规划与连续-3d-动作解耦', text: '系统架构与解耦设计' },
+  { depth: 2, slug: '二后训练与对齐攻克粤语语法的三个关键发现', text: '后训练、SimPO 与蒸馏' },
+  { depth: 2, slug: '三实时-3d-动作生成4-步-shortcut-流匹配', text: '4 步 Shortcut 3D 动作' },
+  { depth: 2, slug: '四评测协议与完整基准成绩', text: '评测协议与完整基准' },
+  { depth: 2, slug: '五系统工程实战从飞行模式-iphone-到政府官方-pdf', text: '离线 iPhone、单机 35B 与 PDF' },
+  { depth: 2, slug: '六为什么坚持开源权重以及尚未证明的最后一关', text: '开源理念与诚实局限' },
 ];
 const mins = estimateReadingMinutes(rawContent());
 ---
@@ -60,12 +59,12 @@ const mins = estimateReadingMinutes(rawContent());
       )}
       <nav class="article-nav" aria-label="语言与相关文章">
         <a class="article-nav__link" href={simplifiedPath}>
-          <span class="article-nav__dir">← 上一篇 · 2026-12-15</span>
-          <span class="article-nav__title">OpenDeaf 第一篇：晚饭几点？</span>
+          <span class="article-nav__dir">← 开发日志 · 2026-12-15</span>
+          <span class="article-nav__title">OpenDeaf 开发日志：早期 3D 动作模型与粤语探针</span>
         </a>
         <a class="article-nav__link article-nav__link--next" href={part2Path} lang="en" hreflang="en">
           <span class="article-nav__dir">English Edition →</span>
-          <span class="article-nav__title">Read OpenDeaf1 in English</span>
+          <span class="article-nav__title">Read OpenDeaf in English</span>
         </a>
       </nav>
     </footer>

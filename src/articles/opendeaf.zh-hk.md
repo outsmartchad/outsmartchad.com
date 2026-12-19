@@ -1,10 +1,10 @@
 ---
-title: "OpenDeaf：將文字和語音轉成任何一種 3D 手語的基礎模型"
+title: "OpenDeaf 開發日誌：早期 3D 動作模型、角色骨架與粵語探針"
 date: "2026-12-15"
 summary: "「我想食豆腐花」用香港手語怎樣表達？我用 DGX Spark 和 RunPod 訓練動作模型，再在 Spark 本機跑這三段示範。"
 category: "research"
 tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "Blender"]
-pinned: true
+pinned: false
 draft: false
 ---
 

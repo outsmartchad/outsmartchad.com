@@ -8,13 +8,12 @@ import { chinesePath, part2Path, part2TraditionalPath, part2SimplifiedPath } fro
 import { estimateReadingMinutes, slugifyTag } from '@/utils/reading';
 
 const headings = [
-  { depth: 2, slug: '一仲未僅得-1560-的懸崖以及反事實資料為何不能直接塞進-sft', text: '「仲未」15/60 與負面結果' },
-  { depth: 2, slug: '二讓-3d-虛擬人真正聽懂粵語語法而且快上-36-倍', text: '4 步 Shortcut 3D 動作' },
-  { depth: 2, slug: '三兩級開源家族08b-離線手機--4b-線上即時--35b-a3b-旗艦', text: '兩級開源家族實測' },
-  { depth: 2, slug: '四塞進-apple-silicon-全離線實機以及三個-coreml-實戰問題', text: '566 MB Apple 離線與 CoreML' },
-  { depth: 2, slug: '五在單台-dgx-spark-上以純-bf16-訓練-106-gb-qwen4-35b-a3b', text: '單台 BF16 訓練 35B-A3B' },
-  { depth: 2, slug: '六真實香港政府官方-pdf-實戰而非玩具短句', text: '20.6 ms 解析香港官方 PDF' },
-  { depth: 2, slug: '七為何必須走開源路線以及我們尚未證明的最後一關', text: '開源路線與誠實局限' },
+  { depth: 2, slug: '一系統架構將語義規劃與連續-3d-動作解耦', text: '系統架構與解耦設計' },
+  { depth: 2, slug: '二後訓練與對齊攻克粵語語法的三個關鍵發現', text: '後訓練、SimPO 與蒸餾' },
+  { depth: 2, slug: '三即時-3d-動作生成4-步-shortcut-流匹配', text: '4 步 Shortcut 3D 動作' },
+  { depth: 2, slug: '四評測協議與完整基準成績', text: '評測協議與完整基準' },
+  { depth: 2, slug: '五系統工程實戰從飛航模式-iphone-到政府官方-pdf', text: '離線 iPhone、單機 35B 與 PDF' },
+  { depth: 2, slug: '六為何堅持開源權重以及尚未證明的最後一關', text: '開源理念與誠實局限' },
 ];
 const mins = estimateReadingMinutes(rawContent());
 ---
@@ -60,12 +59,12 @@ const mins = estimateReadingMinutes(rawContent());
       )}
       <nav class="article-nav" aria-label="語言與相關文章">
         <a class="article-nav__link" href={chinesePath}>
-          <span class="article-nav__dir">← 上一篇 · 2026-12-15</span>
-          <span class="article-nav__title">OpenDeaf 第一篇：晚飯幾點？</span>
+          <span class="article-nav__dir">← 開發日誌 · 2026-12-15</span>
+          <span class="article-nav__title">OpenDeaf 開發日誌：早期 3D 動作模型與粵語探針</span>
         </a>
         <a class="article-nav__link article-nav__link--next" href={part2SimplifiedPath} lang="zh-CN" hreflang="zh-CN">
           <span class="article-nav__dir">简体中文版 →</span>
-          <span class="article-nav__title">阅读 OpenDeaf1 简体中文版</span>
+          <span class="article-nav__title">阅读 OpenDeaf 简体中文版</span>
         </a>
       </nav>
     </footer>
