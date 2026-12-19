@@ -56,18 +56,14 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--link)" />
     </marker>
   </defs>
-
   <text x="20" y="24" fill="var(--muted)" font-size="10.5" font-family="var(--mono)" letter-spacing="0.04em">OPENDEAF1 架構 · 語義規劃器（THINKER）→ 連續 3D 動作生成（TALKER）</text>
-
   <rect x="20" y="56" width="118" height="118" rx="8" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.2" />
   <text x="79" y="84" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="650" font-family="var(--sans)">多模態輸入</text>
   <text x="79" y="106" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--sans)">粵語／中文文字</text>
   <text x="79" y="123" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--sans)">即時語音（ASR）</text>
   <text x="79" y="140" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--sans)">官方 PDF / HTML</text>
   <text x="79" y="160" text-anchor="middle" fill="var(--accent)" font-size="9.5" font-family="var(--mono)">＋精確有理數解析</text>
-
   <line x1="138" y1="115" x2="164" y2="115" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#od-arr-tw)" />
-
   <rect x="168" y="44" width="168" height="142" rx="8" fill="var(--paper)" stroke="var(--link)" stroke-width="1.5" />
   <text x="252" y="66" text-anchor="middle" fill="var(--link)" font-size="10" font-weight="600" font-family="var(--mono)">1. 語義規劃層</text>
   <text x="252" y="86" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="650" font-family="var(--sans)">OpenDeaf Thinker</text>
@@ -76,13 +72,10 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
   <text x="252" y="135" text-anchor="middle" fill="var(--ink-soft)" font-size="10.5" font-family="var(--sans)">6 類語法狀態與極性</text>
   <text x="252" y="151" text-anchor="middle" fill="var(--ink-soft)" font-size="10.5" font-family="var(--sans)">施事 → 受事方向角色</text>
   <text x="252" y="167" text-anchor="middle" fill="var(--ink-soft)" font-size="10.5" font-family="var(--sans)">香港手語非手部語法</text>
-
   <line x1="336" y1="88" x2="394" y2="88" stroke="var(--link)" stroke-width="1.5" marker-end="url(#od-arr-tw-accent)" />
-  <text x="365" y="79" text-anchor="middle" fill="var(--link)" font-size="9" font-family="var(--mono)">第 24 層特徵</text>
-
+  <text x="366" y="79" text-anchor="middle" fill="var(--link)" font-size="8.5" font-family="var(--sans)">第 24 層特徵</text>
   <line x1="336" y1="142" x2="394" y2="142" stroke="var(--link)" stroke-width="1.5" marker-end="url(#od-arr-tw-accent)" />
-  <text x="365" y="133" text-anchor="middle" fill="var(--link)" font-size="9" font-family="var(--mono)">128 維狀態</text>
-
+  <text x="366" y="133" text-anchor="middle" fill="var(--link)" font-size="8.5" font-family="var(--sans)">128 維狀態</text>
   <rect x="398" y="44" width="142" height="142" rx="8" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.2" />
   <text x="469" y="66" text-anchor="middle" fill="var(--accent)" font-size="10" font-weight="600" font-family="var(--mono)">2. 3D 動作生成</text>
   <text x="469" y="86" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="650" font-family="var(--sans)">Shortcut CFM DiT</text>
@@ -90,10 +83,8 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
   <line x1="412" y1="116" x2="526" y2="116" stroke="var(--line)" stroke-width="1" />
   <text x="469" y="135" text-anchor="middle" fill="var(--ink-soft)" font-size="10.5" font-family="var(--sans)">凍結時長預測頭</text>
   <text x="469" y="151" text-anchor="middle" fill="var(--ink-soft)" font-size="10.5" font-family="var(--sans)">112 維連續動作潛空間</text>
-  <text x="469" y="169" text-anchor="middle" fill="var(--link)" font-size="10" font-family="var(--mono)">36.5 ms (Spark) · 17 ms (Mac)</text>
-
+  <text x="469" y="169" text-anchor="middle" fill="var(--link)" font-size="9" font-family="var(--mono)">36.5 ms · 17 ms (Mac)</text>
   <line x1="540" y1="115" x2="564" y2="115" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#od-arr-tw)" />
-
   <rect x="568" y="44" width="132" height="142" rx="8" fill="var(--paper)" stroke="var(--line-strong)" stroke-width="1.2" />
   <text x="634" y="66" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="600" font-family="var(--mono)">3. 3D 解碼器</text>
   <text x="634" y="86" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="650" font-family="var(--sans)">6 分組 MotionVAE</text>
@@ -101,8 +92,7 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
   <line x1="582" y1="116" x2="686" y2="116" stroke="var(--line)" stroke-width="1" />
   <text x="634" y="135" text-anchor="middle" fill="var(--ink-soft)" font-size="10.5" font-family="var(--sans)">55 骨軀幹與手指</text>
   <text x="634" y="151" text-anchor="middle" fill="var(--ink-soft)" font-size="10.5" font-family="var(--sans)">52 維 ARKit 臉部</text>
-  <text x="634" y="169" text-anchor="middle" fill="var(--link)" font-size="10" font-family="var(--mono)">6.2 ms · 0.0 mm 穿模</text>
-
+  <text x="634" y="169" text-anchor="middle" fill="var(--link)" font-size="9" font-family="var(--mono)">6.2 ms · 0.0 mm 穿模</text>
   <text x="20" y="212" fill="var(--muted)" font-size="10" font-family="var(--sans)">所有元件封裝為單一 .opendeaf 檔案包（SHA-256 驗證），並內建確定性數字與高風險安全檢核。</text>
 </svg>
 <figcaption style="font-size:0.88rem; color:var(--muted); margin-top:0.55rem;"><strong>圖 1.</strong> OpenDeaf1 解耦管線。語義理解與語篇規劃由移除視覺塔的 Qwen 骨幹負責，同時向 4 步流匹配 DiT 與 6 分組 MotionVAE 注入第 24 層語義表徵與顯式 128 維語篇狀態向量。</figcaption>
@@ -198,7 +188,6 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
   <text x="182" y="42" fill="var(--muted)" font-size="10" font-family="var(--sans)">60 語種狀態 (/360)</text>
   <rect x="305" y="34" width="9" height="9" rx="2" fill="var(--accent)" />
   <text x="319" y="42" fill="var(--muted)" font-size="10" font-family="var(--sans)">有向事件 F1（833 句）</text>
-
   <text x="18" y="76" fill="var(--muted)" font-size="11" font-family="var(--sans)">Qwen3.5-0.8B（原版）</text>
   <rect x="192" y="60" width="440" height="7" rx="3.5" fill="var(--foam)" /><rect x="192" y="60" width="144" height="7" rx="3.5" fill="var(--link)" opacity="0.65" />
   <text x="642" y="67" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">118/360</text>
@@ -206,7 +195,6 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
   <text x="642" y="77" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">127/360</text>
   <rect x="192" y="80" width="440" height="7" rx="3.5" fill="var(--foam)" />
   <text x="642" y="87" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">0.0000</text>
-
   <text x="18" y="114" fill="var(--ink)" font-size="11" font-weight="600" font-family="var(--sans)">OpenDeaf1-0.8B v1（4B 教師）</text>
   <rect x="192" y="98" width="440" height="7" rx="3.5" fill="var(--foam)" /><rect x="192" y="98" width="359" height="7" rx="3.5" fill="var(--link)" />
   <text x="642" y="105" fill="var(--ink)" font-size="9.5" font-weight="600" font-family="var(--mono)">294/360</text>
@@ -214,7 +202,6 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
   <text x="642" y="115" fill="var(--ink)" font-size="9.5" font-weight="600" font-family="var(--mono)">297/360</text>
   <rect x="192" y="118" width="440" height="7" rx="3.5" fill="var(--foam)" /><rect x="192" y="118" width="320" height="7" rx="3.5" fill="var(--accent)" />
   <text x="642" y="125" fill="var(--ink)" font-size="9.5" font-weight="600" font-family="var(--mono)">0.7273</text>
-
   <text x="18" y="152" fill="#188c7c" font-size="11" font-weight="650" font-family="var(--sans)">OpenDeaf1-0.8B v2（35B 教師）</text>
   <rect x="192" y="136" width="440" height="7" rx="3.5" fill="var(--foam)" /><rect x="192" y="136" width="384" height="7" rx="3.5" fill="var(--link)" />
   <text x="642" y="143" fill="var(--ink)" font-size="9.5" font-weight="650" font-family="var(--mono)">314/360</text>
@@ -222,7 +209,6 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
   <text x="642" y="153" fill="var(--ink)" font-size="9.5" font-weight="650" font-family="var(--mono)">306/360</text>
   <rect x="192" y="156" width="440" height="7" rx="3.5" fill="var(--foam)" /><rect x="192" y="156" width="325" height="7" rx="3.5" fill="var(--accent)" />
   <text x="642" y="163" fill="var(--ink)" font-size="9.5" font-weight="650" font-family="var(--mono)">0.7383</text>
-
   <text x="18" y="190" fill="var(--muted)" font-size="11" font-family="var(--sans)">Qwen3.5-4B（原版）</text>
   <rect x="192" y="174" width="440" height="7" rx="3.5" fill="var(--foam)" /><rect x="192" y="174" width="356" height="7" rx="3.5" fill="var(--link)" opacity="0.65" />
   <text x="642" y="181" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">291/360</text>
@@ -230,7 +216,6 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
   <text x="642" y="191" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">275/360</text>
   <rect x="192" y="194" width="440" height="7" rx="3.5" fill="var(--foam)" />
   <text x="642" y="201" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">—</text>
-
   <text x="18" y="228" fill="var(--ink)" font-size="11" font-weight="600" font-family="var(--sans)">OpenDeaf1-4B（線上即時版）</text>
   <rect x="192" y="212" width="440" height="7" rx="3.5" fill="var(--foam)" /><rect x="192" y="212" width="431" height="7" rx="3.5" fill="var(--link)" />
   <text x="642" y="219" fill="var(--ink)" font-size="9.5" font-weight="600" font-family="var(--mono)">353/360</text>
@@ -238,7 +223,6 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
   <text x="642" y="229" fill="var(--ink)" font-size="9.5" font-weight="600" font-family="var(--mono)">327/360</text>
   <rect x="192" y="232" width="440" height="7" rx="3.5" fill="var(--foam)" /><rect x="192" y="232" width="336" height="7" rx="3.5" fill="var(--accent)" />
   <text x="642" y="239" fill="var(--ink)" font-size="9.5" font-weight="600" font-family="var(--mono)">0.7634</text>
-
   <text x="18" y="266" fill="var(--muted)" font-size="11" font-family="var(--sans)">Qwen4-35B-A3B（原版）</text>
   <rect x="192" y="250" width="440" height="7" rx="3.5" fill="var(--foam)" /><rect x="192" y="250" width="429" height="7" rx="3.5" fill="var(--link)" opacity="0.65" />
   <text x="642" y="257" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">351/360</text>
@@ -246,7 +230,6 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
   <text x="642" y="267" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">342/360</text>
   <rect x="192" y="270" width="440" height="7" rx="3.5" fill="var(--foam)" /><rect x="192" y="270" width="154" height="7" rx="3.5" fill="var(--accent)" opacity="0.65" />
   <text x="642" y="277" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">0.3506</text>
-
   <text x="18" y="304" fill="var(--link)" font-size="11.2" font-weight="700" font-family="var(--sans)">OpenDeaf1-35B-A3B Pro</text>
   <rect x="192" y="288" width="440" height="7" rx="3.5" fill="var(--foam)" /><rect x="192" y="288" width="439" height="7" rx="3.5" fill="var(--link)" />
   <text x="642" y="295" fill="var(--link)" font-size="9.5" font-weight="700" font-family="var(--mono)">359/360</text>
