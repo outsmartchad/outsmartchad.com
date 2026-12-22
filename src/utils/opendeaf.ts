@@ -9,6 +9,10 @@ export const part2Path = '/writing/2026-12-19-opendeaf1-two-tier-sign-language/'
 export const part2TraditionalPath = part2Path + 'zh-hk/';
 export const part2SimplifiedPath = part2Path + 'zh-cn/';
 
+export const part3Path = '/writing/2026-12-22-one-body-many-languages/';
+export const part3TraditionalPath = part3Path + 'zh-hk/';
+export const part3SimplifiedPath = part3Path + 'zh-cn/';
+
 export function normalizeLang(lang?: OpenDeafLang, chinese?: boolean): OpenDeafLang {
   if (lang) return lang;
   return chinese ? 'zh-HK' : 'en';

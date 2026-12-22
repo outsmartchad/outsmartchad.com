@@ -14,6 +14,9 @@ import {
   part2Path,
   part2TraditionalPath,
   part2SimplifiedPath,
+  part3Path,
+  part3TraditionalPath,
+  part3SimplifiedPath,
 } from '@/utils/opendeaf';
 import { estimateReadingMinutes, formatDateLong, slugifyTag } from '@/utils/reading';
 
@@ -35,6 +38,7 @@ const { Content, headings } = await render(post);
 const mins = estimateReadingMinutes(post.body ?? '');
 const isOpenDeaf = `/writing/${post.id}/` === studyPath;
 const isOpenDeafPart2 = `/writing/${post.id}/` === part2Path;
+const isOpenDeafPart3 = `/writing/${post.id}/` === part3Path;
 ---
 
 <BaseLayout
@@ -48,12 +52,15 @@ const isOpenDeafPart2 = `/writing/${post.id}/` === part2Path;
   <Fragment slot="head">
     {isOpenDeaf && <OpenDeafHead />}
     {isOpenDeafPart2 && <OpenDeafHead enPath={part2Path} zhHkPath={part2TraditionalPath} zhCnPath={part2SimplifiedPath} />}
+    {isOpenDeafPart3 && <OpenDeafHead enPath={part3Path} zhHkPath={part3TraditionalPath} zhCnPath={part3SimplifiedPath} />}
   </Fragment>
   <article class:list={['reading-shell article-wrap', { 'od': isOpenDeaf }]}>
     {isOpenDeaf ? (
       <OpenDeafTools lang="en" />
     ) : isOpenDeafPart2 ? (
       <OpenDeafTools lang="en" enPath={part2Path} zhHkPath={part2TraditionalPath} zhCnPath={part2SimplifiedPath} />
+    ) : isOpenDeafPart3 ? (
+      <OpenDeafTools lang="en" enPath={part3Path} zhHkPath={part3TraditionalPath} zhCnPath={part3SimplifiedPath} />
     ) : (
       <a class="article-back no-print" href="/blog">← Back to Blog</a>
     )}

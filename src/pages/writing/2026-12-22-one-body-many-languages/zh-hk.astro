@@ -1,0 +1,84 @@
+---
+import { Content, frontmatter, rawContent } from '@/articles/signfamily-moe.zh-hk.md';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import OpenDeafHead from '@/components/OpenDeafHead.astro';
+import OpenDeafTools from '@/components/OpenDeafTools.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import {
+  part2TraditionalPath,
+  part3Path,
+  part3TraditionalPath,
+  part3SimplifiedPath,
+} from '@/utils/opendeaf';
+import { estimateReadingMinutes, slugifyTag } from '@/utils/reading';
+
+const headings = [
+  { depth: 2, slug: '一每一個手勢裡都同時住著兩種東西', text: '物理與文化' },
+  { depth: 2, slug: '二共享的物理大道與硬牆隔離的語言房間', text: '共享物理，硬牆隔離' },
+  { depth: 2, slug: '三減法的禮物零損邊緣切片', text: '零損邊緣切片' },
+  { depth: 2, slug: '四保護細節的兩條安靜紀律', text: '保護細節的兩條紀律' },
+  { depth: 2, slug: '五這套哲學真正為模型帶來了什麼', text: '為模型帶來什麼' },
+  { depth: 2, slug: '六誠實的邊界', text: '誠實的邊界' },
+];
+const mins = estimateReadingMinutes(rawContent());
+---
+<BaseLayout
+  lang="zh-TW"
+  title={frontmatter.title}
+  description={frontmatter.summary}
+  publishedTime={frontmatter.date}
+  showReadingProgress={true}
+  ogType="article"
+>
+  <OpenDeafHead slot="head" enPath={part3Path} zhHkPath={part3TraditionalPath} zhCnPath={part3SimplifiedPath} />
+  <article class="reading-shell article-wrap">
+    <OpenDeafTools lang="zh-HK" enPath={part3Path} zhHkPath={part3TraditionalPath} zhCnPath={part3SimplifiedPath} />
+
+    <header class="article-header reveal">
+      <h1 class="display-title article-title">{frontmatter.title}</h1>
+      {frontmatter.subtitle && <p class="article-subtitle">{frontmatter.subtitle}</p>}
+      <div class="article-meta">
+        <time datetime={frontmatter.date}>2026 年 12 月 22 日</time>
+        <span class="article-meta__sep">·</span>
+        <span>約 {mins} 分鐘閱讀</span>
+        <span class="article-meta__sep">·</span>
+        <span>#research</span>
+      </div>
+    </header>
+
+    <TableOfContents headings={headings} lang="zh-HK" />
+
+    {frontmatter.epigraph && (
+      <blockquote class="article-epigraph">
+        <p style="margin:0;">「{frontmatter.epigraph}」</p>
+        {frontmatter.epigraphSource && <footer>— {frontmatter.epigraphSource}</footer>}
+      </blockquote>
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="article-footer no-print">
+      {frontmatter.tags?.length > 0 && (
+        <div class="tag-row">
+          {frontmatter.tags.map((tag: string) => (
+            <a class="tag-chip" href={`/tags/${slugifyTag(tag)}`}>
+              #{tag}
+            </a>
+          ))}
+        </div>
+      )}
+      <nav class="article-nav" aria-label="語言與相關文章">
+        <a class="article-nav__link" href={part2TraditionalPath}>
+          <span class="article-nav__dir">← 上一篇 · 2026-12-19</span>
+          <span class="article-nav__title">OpenDeaf：將文字與語音化為 3D 手語的開源基礎模型</span>
+        </a>
+        <a class="article-nav__link article-nav__link--next" href={part3SimplifiedPath} lang="zh-CN" hreflang="zh-CN">
+          <span class="article-nav__dir">简体中文版 →</span>
+          <span class="article-nav__title">阅读 SignFamily-MoE-DiT 简体中文版</span>
+        </a>
+      </nav>
+    </footer>
+  </article>
+</BaseLayout>
