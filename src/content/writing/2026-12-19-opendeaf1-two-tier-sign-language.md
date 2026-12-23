@@ -8,7 +8,7 @@ tags: ["OpenDeaf", "HKSL", "Cantonese", "Machine Learning", "DGX Spark", "iOS", 
 epigraph: "“I haven’t eaten yet” and “I didn’t eat” differ by one Cantonese character — and by an entire future."
 epigraphSource: "OpenDeaf technical report, December 2026"
 featured: true
-pinned: true
+pinned: false
 draft: false
 ---
 
