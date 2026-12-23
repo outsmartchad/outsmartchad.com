@@ -3,7 +3,7 @@ import { publishedWriting } from '@/utils/writing';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE } from '@/config/site';
 import { CV } from '@/data/cv';
-import { part2Path } from '@/utils/opendeaf';
+import { part3Path } from '@/utils/opendeaf';
 import { estimateReadingMinutes, formatDateMedium } from '@/utils/reading';
 
 const allPosts = await publishedWriting(true);
@@ -63,7 +63,7 @@ const allPosts = await publishedWriting(true);
             I also founded the Solana trading community project{' '}
             <a class="editorial-link" href="https://github.com/outsmartchad/solana-dex-cli" target="_blank" rel="noopener noreferrer">solana-trading-cli</a>.
             I’m building <a class="editorial-link" href="/about#opendeaf">OpenDeaf</a> for Hong Kong Sign
-            Language. For nerds, <a class="editorial-link" href={part2Path}>read the tech here</a>.
+            Language. For nerds, <a class="editorial-link" href={part3Path}>read the tech here</a>.
             I also run large open-weight LLMs locally on a 128 GB DGX Spark and publish{' '}
             <a class="editorial-link" href="/recipes">reproducible benchmarks</a>.
           </p>
